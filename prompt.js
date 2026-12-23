@@ -103,8 +103,8 @@ const FramePrompt = (() => {
  if(!concept)summary.push('프레이밍 차이 '+v.mix+'%','속도 '+v.speed+'×');
  }else if(id==='sound'){
  prompt.push('Audio: '+term[6]);
- if(!short)prompt.push('Audio settings: Relative volume '+v.volume+'%, reference pitch '+v.pitch+' Hz, duration '+n(duration)+' seconds.');
- summary.push('볼륨 '+v.volume+'%','음높이 '+v.pitch+' Hz');
+ if(!short)prompt.push('Audio settings: Relative volume '+v.volume+'%, duration '+n(duration)+' seconds.');
+ summary.push('볼륨 '+v.volume+'%','길이 '+n(duration)+'초');
  }else {
  if(short)prompt.push(term[6]);
  else prompt.push('Apply '+name+' at '+intensity(v.amount??0)+' intensity ('+(v.amount??0)+'%); detail/deformation strength '+(v.strength??0)+'%. '+(a===0?'Keep this effect disabled.':term[6]));
