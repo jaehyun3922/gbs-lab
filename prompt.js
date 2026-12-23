@@ -25,7 +25,7 @@ const FramePrompt = (() => {
  if(subject)prompt.push('Subject: '+subject+'.');
  if(action)prompt.push('Action: '+action+'.');
  const place={'스튜디오':'a clean photo studio with a seamless grey backdrop','실내':'a warm wood-panelled cafe interior with pendant lights and depth behind the subject','야외 낮':'a paved city street lined with trees in daylight','야외 밤':'a city street at night with warm string lights in the background'}[v.env]||'';
- const blocking={'나란히':'Two characters stand side by side facing the camera.','마주보기':'Two characters stand facing each other in profile.','앞뒤로':'One character stands in the foreground and a second stands several steps behind.','어깨 너머':'Two characters face each other; the nearer one is seen from behind at the edge of frame.'}[v.cast]||'';
+ const blocking=['revealshot','slider','through'].includes(k)?'':{'나란히':'Two characters stand side by side facing the camera.','마주보기':'Two characters stand facing each other in profile.','앞뒤로':'One character stands in the foreground and a second stands several steps behind.','어깨 너머':'Two characters face each other; the nearer one is seen from behind at the edge of frame.'}[v.cast]||'';
  if(location||(!i2v&&place))prompt.push('Setting: '+(location||place)+'.');
  if(!i2v&&blocking)prompt.push(blocking);
  if(i2v&&!action)prompt.push('Use restrained, plausible subject motion.');
@@ -61,7 +61,7 @@ const FramePrompt = (() => {
  tracking:'Track alongside the moving subject at matched speed, maintaining relative framing.'
  };
  const sameZoom=['zoom','zoomout'].includes(k)&&Math.abs(s.f-e.f)<.005;
- prompt.push(a===0||sameZoom?'Keep the camera and framing still.':(dir[k]||term[6]));
+ prompt.push(a===0||sameZoom?'Keep the camera and framing still.':(dir[k]||(rev?'Play this move in reverse. ':'')+term[6]));
  if(short&&a>0&&!sameZoom&&!['static','handheld','crashzoom'].includes(k))prompt.push({'일정':'Constant, steady speed.','Ease In':'Start slowly and accelerate.','Ease Out':'Decelerate gently to a stop.','Ease In-Out':'Ease smoothly in and out.'}[v.easing]||'');
  if(!short&&a>0&&!sameZoom&&k!=='static'){
  if(k==='pan'||k==='whippan')prompt.push('Horizontal rotation: '+n((k==='pan'?62:100)*a/100)+' degrees.');
@@ -97,9 +97,10 @@ const FramePrompt = (() => {
  else prompt.push('Color grade: exposure '+(v.exposure>0?'+':'')+n(v.exposure,2)+' EV, contrast '+v.contrast+'%, saturation '+v.saturation+'%, color temperature '+v.temp+' K, hue offset '+v.tint+' degrees, film grain '+v.grain+'%. Keep color stable across frames.');
  summary.push('노출 '+n(v.exposure,2)+' EV','대비 '+v.contrast+'%','채도 '+v.saturation+'%',v.temp+' K','색조 '+v.tint+'°','그레인 '+v.grain+'%');
  }else if(id==='edit'){
- if(short)prompt.push(term[6]);
+ const concept=typeof DRAW!=='undefined'&&!!DRAW[k];
+ if(short||concept)prompt.push(term[6]);
  else prompt.push('Editing direction: '+name+'. Begin with a wider framing, then use the selected transition to a tighter '+n(1+v.mix/100*1.7,2)+'x framing of the same scene. Playback rate '+n(v.speed,2)+'x; transition timeline '+n(duration)+' seconds. Preserve spatial and visual continuity across the edit.');
- summary.push('프레이밍 차이 '+v.mix+'%','속도 '+v.speed+'×');
+ if(!concept)summary.push('프레이밍 차이 '+v.mix+'%','속도 '+v.speed+'×');
  }else if(id==='sound'){
  prompt.push('Audio: '+term[6]);
  if(!short)prompt.push('Audio settings: Relative volume '+v.volume+'%, reference pitch '+v.pitch+' Hz, duration '+n(duration)+' seconds.');
