@@ -17,7 +17,15 @@ night:{env:'night',e:[.4,1.35,5.2],target:[.1,1.1,0],f:45,cast:PAIR,n:1.8},
 street:{env:'day',e:[0,1.25,6.4],target:[0,1.15,0],f:32,cast:[{who:'dog',x:0,z:0,yaw:0}],n:8},
 portrait:{env:'day',e:[-.5,1.35,4.8],target:[0,1.12,0],f:60,cast:[{who:'dog',x:0,z:0,yaw:0}],n:2},
 talk:{env:'indoor',e:[0,1.35,5.2],target:[0,1.12,0],f:48,cast:[{who:'dog',x:-.82,z:0,yaw:1.15},{who:'cat',x:.82,z:0,yaw:-1.15}],n:2.8},...MORE_SHOTS},shotCache=new Map();
-function shot(id){let c=shotCache.get(id);if(!c){const q=SHOT[id];c=document.createElement('canvas');c.width=1440;c.height=810;GBSPrevis.camera(c.getContext('2d'),1440,810,{roll:0,ax:0,az:0,sensorWidth:36,aspect:16/9,focus:Math.hypot(q.e[0],q.e[2])-.35,...q},0,'',q.n||5,true);shotCache.set(id,c)}return c}
+// 미리 저장한 장면(scenes/*.webp)을 쓰고, 없으면 그 자리에서 촬영한다. file://과 ?live에서는 항상 직접 촬영한다.
+const LIVE=location.protocol==='file:'||location.search==='?live',sceneFiles=new Map();
+function sceneFile(id){let im=sceneFiles.get(id);if(!im){im=new Image();im.src='./scenes/'+id+'.webp?v='+THUMB_V;sceneFiles.set(id,im)}return im}
+function shootScene(c,id){const q=SHOT[id];GBSPrevis.camera(c.getContext('2d'),1440,810,{roll:0,ax:0,az:0,sensorWidth:36,aspect:16/9,focus:Math.hypot(q.e[0],q.e[2])-.35,...q},0,'',q.n||5,true)}
+function shot(id){let c=shotCache.get(id);if(c)return c;c=document.createElement('canvas');c.width=1440;c.height=810;const g=c.getContext('2d'),im=LIVE?null:sceneFile(id);shotCache.set(id,c);
+if(im?.complete&&im.naturalWidth)g.drawImage(im,0,0);else if(!im||im.complete||quiet)shootScene(c,id);
+else{g.fillStyle='#202226';g.fillRect(0,0,1440,810);const done=()=>{delete mirrored[id];if(!playing&&page==='lab')draw()};im.addEventListener('load',()=>{g.drawImage(im,0,0);done()},{once:true});im.addEventListener('error',()=>{shootScene(c,id);done()},{once:true})}return c}
+// 첫 화면이 뜬 뒤 나머지 장면을 하나씩 받아 둔다.
+if(!LIVE)addEventListener('load',()=>{const ids=Object.keys(SHOT),next=()=>{const id=ids.shift();if(!id)return;const im=sceneFile(id);if(im.complete)return next();im.addEventListener('load',next,{once:true});im.addEventListener('error',next,{once:true})};next();next()});
 const BASE={compose:'street',color:'duo',effects:'night',edit:'wide',type:'portrait'},baseShot=()=>shot(TERM_SHOT[selected[0]]||BASE[current.id]||'wide');
 let observerTop=false,speed=1,lastDraw=0,interacting=false,quiet=false,split=.5,compare=null,guides={grid:false,grain:false,focus:false,mag:false},current=LABS[0],selected=current.terms[0],values={},position=0,playing=false,looping=true,view='sim',page='explore',last=0,uploadMedia=null,uploadUrl=null,soundCtx=null,soundNodes=[];
 const ACCENT='#ff7a4d',CANVAS_BG='#1b1c1f';

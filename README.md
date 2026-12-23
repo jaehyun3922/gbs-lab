@@ -24,7 +24,7 @@
 | `moves.js` | 카메라 무빙 16개, 숏·앵글 3개, 편집 22개의 설명과 화면 |
 | `shapes.js` | 모션그래픽 도형 8개와 3D 9개, 타이포 예시 문구 |
 | `sound.js` | 사운드 36개. 소리를 계산으로 만들고 실제 파형과 음량을 표시 |
-| `thumbs/` | 미리 만들어 둔 목록 그림. 기법이나 화면을 바꾸면 `node tools/thumbs.js [기법ID,…]`로 다시 만든다 (Playwright 필요) |
+| `thumbs/`, `scenes/` | 미리 만들어 둔 목록 그림과 실습용 장면. 기법이나 화면을 바꾸면 `node tools/thumbs.js [기법ID,…]`로 다시 만든다 (Playwright 필요) |
 | `levels.js` | 중요도(★★ 필수 기본, ★ 자주 씀)와 목록 순서 |
 | `world.js` | 3D 장소, 하댕이와 하냥이, gbs 로고 조형물 |
 | `gpu.js` | WebGL2 렌더러: 그림자, 심도, 모션 블러 |

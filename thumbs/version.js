@@ -1,1 +1,1 @@
-const THUMB_V='d6f1fb8e';
+const THUMB_V='6e454a3c';
