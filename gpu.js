@@ -2,7 +2,7 @@
 // WebGL2 렌더러. 장면을 한 번 그린 뒤 렌즈 공식으로 구한 착란원 크기만큼 흐리게 만든다.
 // 쓸 수 없는 환경에서는 null을 돌려주고 previs.js의 CPU 렌더러가 대신한다.
 const GBSGpu=(()=>{
- const {v,add,sub,mul,dot,cross,norm,env,figure,SKY}=GBSWorld,MAXW=1440,MAXH=810;let SH=1536,soft=false,name='';
+ const {v,add,sub,mul,dot,cross,norm,env,figure,SKY}=GBSWorld,MAXW=1440,MAXH=810;let SH=1536,soft=false;
  const canvas=document.createElement('canvas');let gl=null,R=null,T=null,dead=false;
  const VS=`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec4 aM;
@@ -63,7 +63,7 @@ o=vec4(g*uGain,uGain);}`;
  const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n.replace('[0]','')]=gl.getUniformLocation(p,n)}return {p,u}}
  function target(w,h,fmt=gl.RGBA16F,levels=1){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,levels,fmt,w,h);for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,levels>1?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);return {tex,f}}
  function init(){try{gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,powerPreference:'high-performance'});if(!gl||!gl.getExtension('EXT_color_buffer_float')){gl=null;return}
- const info=gl.getExtension('WEBGL_debug_renderer_info');name=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'';soft=/swiftshader|llvmpipe|basic render|software/i.test(name);if(soft)SH=640;
+ const info=gl.getExtension('WEBGL_debug_renderer_info');soft=/swiftshader|llvmpipe|basic render|software/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'');if(soft)SH=640;
  R={scene:program(VS,FS.replaceAll('TAPS',soft?'4':'12')),cast:program(VS,'#version 300 es\nprecision highp float;flat in vec4 vM;void main(){if(vM.z>.5)discard;}'),sky:program(FSQ,SKYF),blur:program(FSQ,BLUR),out:program(FSQ,OUT),mesh:new Map(),empty:gl.createVertexArray()};
  R.sizes=new Map();R.samples=soft?0:Math.min(4,gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)[0]||0);
  use(480,270);
@@ -113,5 +113,5 @@ o=vec4(g*uGain,uGain);}`;
  const held=document.createElement('canvas');let heldKey='';
  function overview(ctx,w,h,p,view){if(!gl||dead)return false;const key=JSON.stringify([w,h,p.env,cast(p),view,ctx.canvas.gbsScale]);if(key===heldKey){ctx.drawImage(held,0,0,w,h);return true}const q=ctx.canvas.gbsScale||1,k=Math.min(1,MAXW/(w*q),MAXH/(h*q))*q,cw=Math.floor(w*k),ch=Math.floor(h*k),o={env:p.env,ortho:true,eye:view.center,f:view.forward,r:view.right,u:view.up,vp:ortho(view.center,view.right,view.up,view.forward,view.scale*2/w,view.scale*2/h,60,view.ox*2/w,view.oy*2/h)};
  use(cw,ch);scenePass(p,o,cw,ch);compose(cw,ch,null,2);held.width=cw;held.height=ch;held.getContext('2d').drawImage(canvas,0,0);heldKey=key;ctx.drawImage(held,0,0,w,h);return true}
- init();return {camera,overview,get name(){return name},get soft(){return soft},get ok(){return !!gl&&!dead},cast}
+ init();return {camera,overview,get soft(){return soft},get ok(){return !!gl&&!dead},cast}
 })();

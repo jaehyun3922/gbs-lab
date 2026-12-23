@@ -156,9 +156,7 @@ $('searchDialog').addEventListener('keydown',e=>{const items=[...$('searchResult
 
 /* ---------- 버튼과 단축키 ---------- */
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})}
-// 그래픽카드를 쓰는지 보여 준다. 쓰지 못하면 CPU가 대신 그려 느리므로 켜는 방법을 안내한다.
-function showGpu(){const on=GBSPrevis.gpu,box=$('gpuInfo'),name=(GBSGpu.name||'').replace(/^ANGLE \((.*)\)$/,'$1');box.replaceChildren(el('b','',on?'그래픽 가속 사용 중':'그래픽 가속이 꺼져 있습니다'),el('p','',on?'그리는 장치: '+(name||'이름 확인 불가')+' · 재생 화질 '+(4-level)+'/4단계. 느린 PC에서는 화질을 자동으로 낮춥니다.':'이 브라우저는 지금 그래픽카드 대신 CPU로 화면을 그려서 재생이 느립니다. Chrome이나 Edge의 설정 > 시스템에서 ‘가능한 경우 그래픽 가속 사용’을 켜고 브라우저를 다시 시작하세요. 원격 접속이나 가상 PC에서는 켜도 느릴 수 있습니다.'))}
-$('slowBtn').hidden=GBSPrevis.gpu;$('slowBtn').onclick=$('helpBtn').onclick=()=>{showGpu();$('helpDialog').showModal()};document.querySelector('.logo').onclick=e=>{e.preventDefault();openPage('home')};
+$('helpBtn').onclick=()=>$('helpDialog').showModal();document.querySelector('.logo').onclick=e=>{e.preventDefault();openPage('home')};
 if(/Mac/.test(navigator.platform))$('searchKey').textContent='⌘ K';
 for(const [id,key] of [['gridToggle','grid'],['focusToggle','focus'],['magToggle','mag']])$(id).onclick=()=>{guides[key]=!guides[key];$(id).setAttribute('aria-pressed',guides[key]);draw()};
 $('layoutBtn').onclick=()=>{layoutSplit=!layoutSplit;save('gbs-layout',layoutSplit);updateView()};
