@@ -7,7 +7,7 @@
 <header>
   <div class="head-title"><h1 id="title">기법 탐색</h1><p id="subtitle"></p></div>
   <button class="searchbox" id="searchBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>용어, 느낌, 상황으로 검색</span><kbd id="searchKey">Ctrl K</kbd></button>
-  <div class="head-actions"><button id="boardBtn">콘티 <b id="shotCount">0</b></button><button id="helpBtn">도움말</button></div>
+  <div class="head-actions"><button id="boardBtn">콘티 <b id="shotCount">0</b></button><button id="slowBtn" hidden>화면이 느린가요?</button><button id="helpBtn">도움말</button></div>
 </header>
 
 <section id="home" class="home" hidden>
@@ -72,6 +72,7 @@
 <dialog id="helpDialog"><div class="dialog-head"><h2>도움말</h2><button class="close" data-close>닫기</button></div>
 <p>기법을 고르면 바로 재생됩니다. 아래 설정을 바꾸면 화면과 AI 프롬프트가 함께 바뀌고, 마음에 드는 화면은 콘티에 담을 수 있습니다.</p>
 <table><tbody><tr><th><kbd>Space</kbd></th><td>재생 / 일시정지</td></tr><tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>재생 위치 이동</td></tr><tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>이전 / 다음 기법</td></tr><tr><th><kbd>G</kbd></th><td>삼분할 가이드</td></tr><tr><th><kbd>F</kbd></th><td>전체 화면</td></tr><tr><th><kbd>C</kbd></th><td>콘티에 담기</td></tr><tr><th><kbd>/</kbd></th><td>검색</td></tr></tbody></table>
+<div id="gpuInfo" class="gpu-info"></div>
 <p class="fine">화면은 교육용 3D 시뮬레이션이며 실제 촬영 영상이 아닙니다. 심도와 조명은 근사값입니다. 불러온 파일과 저장 기록은 이 브라우저 안에만 남습니다.</p></dialog>
 <div id="toast" role="status"></div>
 <script src="./data.js"></script><script src="./notes.js"></script><script src="./motion.js"></script><script src="./techniques.js"></script><script src="./prompt.js"></script><script src="./world.js"></script><script src="./gpu.js"></script><script src="./previs.js"></script><script src="./draw.js"></script><script src="./moves.js"></script><script src="./shapes.js"></script><script src="./sound.js"></script><script src="./levels.js"></script><script src="./thumbs/version.js"></script><script src="./app.js"></script><script src="./ui.js"></script></body></html>

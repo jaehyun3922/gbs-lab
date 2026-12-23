@@ -2,8 +2,8 @@
 // WebGL2 렌더러. 장면을 한 번 그린 뒤 렌즈 공식으로 구한 착란원 크기만큼 흐리게 만든다.
 // 쓸 수 없는 환경에서는 null을 돌려주고 previs.js의 CPU 렌더러가 대신한다.
 const GBSGpu=(()=>{
- const {v,add,sub,mul,dot,cross,norm,env,figure,SKY}=GBSWorld,MAXW=1440,MAXH=810;let SH=1536,soft=false;
- const canvas=document.createElement('canvas');canvas.width=MAXW;canvas.height=MAXH;let gl=null,R=null,dead=false;
+ const {v,add,sub,mul,dot,cross,norm,env,figure,SKY}=GBSWorld,MAXW=1440,MAXH=810;let SH=1536,soft=false,name='';
+ const canvas=document.createElement('canvas');let gl=null,R=null,T=null,dead=false;
  const VS=`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec4 aM;
 uniform mat4 uVP,uSM;uniform vec4 uAt;uniform vec3 uEye,uFwd;out vec3 vP,vN,vC,vL;out float vD,vSm;flat out vec4 vM;
@@ -63,13 +63,18 @@ o=vec4(g*uGain,uGain);}`;
  const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n.replace('[0]','')]=gl.getUniformLocation(p,n)}return {p,u}}
  function target(w,h,fmt=gl.RGBA16F,levels=1){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,levels,fmt,w,h);for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,levels>1?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);return {tex,f}}
  function init(){try{gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,powerPreference:'high-performance'});if(!gl||!gl.getExtension('EXT_color_buffer_float')){gl=null;return}
- const info=gl.getExtension('WEBGL_debug_renderer_info');soft=/swiftshader|llvmpipe|basic render|software/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'');if(soft)SH=640;
+ const info=gl.getExtension('WEBGL_debug_renderer_info');name=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'';soft=/swiftshader|llvmpipe|basic render|software/i.test(name);if(soft)SH=640;
  R={scene:program(VS,FS.replaceAll('TAPS',soft?'4':'12')),cast:program(VS,'#version 300 es\nprecision highp float;flat in vec4 vM;void main(){if(vM.z>.5)discard;}'),sky:program(FSQ,SKYF),blur:program(FSQ,BLUR),out:program(FSQ,OUT),mesh:new Map(),empty:gl.createVertexArray()};
- R.full=target(MAXW,MAXH,gl.RGBA16F,5);R.half=target(MAXW/2,MAXH/2);R.sum=target(MAXW,MAXH);R.msaa=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,R.msaa);const n=soft?0:Math.min(4,gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)[0]||0);
- for(const [fmt,at] of [[gl.RGBA16F,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){const b=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,fmt,MAXW,MAXH);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,at,gl.RENDERBUFFER,b)}
- if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('framebuffer');
+ R.sizes=new Map();R.samples=soft?0:Math.min(4,gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)[0]||0);
+ use(480,270);
  R.shTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,R.shTex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SH,SH);for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);
  R.sh=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,R.sh);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,R.shTex,0);gl.drawBuffers([gl.NONE]);dead=false}catch(e){console.warn('GPU 렌더러를 쓸 수 없어 CPU로 그립니다.',e.message);gl=null}}
+ // 그릴 크기에 딱 맞는 버퍼를 쓴다. 작게 그릴 때 큰 버퍼 전체를 지우고 복사하지 않아 느린 PC에서 차이가 크다. 최근 크기 네 개만 남긴다.
+ function use(w,h){const key=w+'x'+h;T=R.sizes.get(key);if(T)R.sizes.delete(key);else{T={w,h,full:target(w,h,gl.RGBA16F,Math.min(5,1+Math.floor(Math.log2(Math.max(w,h))))),half:target(Math.max(1,w>>1),Math.max(1,h>>1)),sum:null,msaa:gl.createFramebuffer(),bufs:[]};gl.bindFramebuffer(gl.FRAMEBUFFER,T.msaa);
+ for(const [fmt,at] of [[gl.RGBA16F,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){const b=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,R.samples,fmt,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,at,gl.RENDERBUFFER,b);T.bufs.push(b)}
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('framebuffer')}
+ R.sizes.set(key,T);if(R.sizes.size>4){const [k,o]=R.sizes.entries().next().value;R.sizes.delete(k);for(const x of [o.full,o.half,o.sum])if(x){gl.deleteTexture(x.tex);gl.deleteFramebuffer(x.f)}gl.deleteFramebuffer(o.msaa);o.bufs.forEach(b=>gl.deleteRenderbuffer(b))}
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true});canvas.addEventListener('webglcontextrestored',()=>init());
  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
  // 정점 배열: 가까운 물체를 앞에, 벽과 건물(far)을 뒤에 두어 한 버퍼로 나눠 그린다.
@@ -87,26 +92,26 @@ o=vec4(g*uGain,uGain);}`;
  const quad=pr=>{gl.useProgram(pr.p);gl.bindVertexArray(R.empty)};
  function scenePass(p,o,w,h){const place=o.env||'studio',sky=SKY[place],L=light(sky,o.lighting),people=cast(p),scene=mesh(place==='night'?'day':place,env(place)),c=v(people[0]?.x??0,1,(people[0]?.z??0)-1),up=Math.abs(L.dir[1])>.95?v(0,0,1):v(0,1,0),lf=mul(L.dir,-1),lr=norm(cross(lf,up)),lu=cross(lr,lf),SM=ortho(c,lr,lu,lf,1/7.5,1/7.5,16);
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);const sk=JSON.stringify([place,L.dir,people]);if(R.shKey!==sk){R.shKey=sk;gl.bindFramebuffer(gl.FRAMEBUFFER,R.sh);gl.viewport(0,0,SH,SH);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(R.cast.p);gl.uniformMatrix4fv(R.cast.u.uVP,false,SM);drawScene(R.cast,scene,people,true)}
- gl.bindFramebuffer(gl.FRAMEBUFFER,R.msaa);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,T.msaa);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const top=hex(sky.sky[0]),low=hex(sky.sky[1]),fog=hex(sky.fog[0]);if(!o.ortho){quad(R.sky);const u=R.sky.u;gl.depthMask(false);gl.uniform3fv(u.uTop,top);gl.uniform3fv(u.uLow,low);gl.uniform3fv(u.uR,o.r);gl.uniform3fv(u.uU,o.u);gl.uniform3fv(u.uFwd,o.f);gl.uniform2f(u.uTan,1/o.sx,1/o.sy);gl.uniform1f(u.uNight,sky.night?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true)}
  const pr=R.scene,u=pr.u;gl.useProgram(pr.p);gl.uniformMatrix4fv(u.uVP,false,o.vp);gl.uniformMatrix4fv(u.uSM,false,SM);gl.uniform3fv(u.uEye,o.eye);gl.uniform3fv(u.uFwd,o.f);gl.uniform3fv(u.uAmb,o.ortho?[.46,.46,.48]:L.amb);gl.uniform3fv(u.uKeyDir,L.dir);gl.uniform3fv(u.uKeyCol,L.kc);gl.uniform3fv(u.uFillCol,L.fc);gl.uniform3fv(u.uFog,fog);gl.uniform1f(u.uFogD,sky.fog[1]);gl.uniform1f(u.uKey,o.ortho?.62:L.key);gl.uniform1f(u.uFill,L.fill);gl.uniform1f(u.uRim,L.rim);gl.uniform1f(u.uSoft,L.soft);gl.uniform1f(u.uGlow,sky.glow);gl.uniform1f(u.uNight,sky.night?1:0);gl.uniform1f(u.uOrtho,o.ortho?1:0);gl.uniform1f(u.uSil,o.lighting?.silhouette?1:0);
  const feet=new Float32Array(12);people.slice(0,3).forEach((q,i)=>feet.set([q.x,q.z,q.who==='dog'||q.who==='cat'?.42:0,0],i*4));gl.uniform4fv(u.uFeet,feet);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R.shTex);gl.uniform1i(u.uShadow,0);drawScene(pr,scene,people,!!o.ortho);
- gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.msaa);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.full.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.disable(gl.DEPTH_TEST)}
- function compose(w,h,lens,mode,gain=1,peak=false,dst=null,src=R.full){const hw=w>>1,hh=h>>1;
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.msaa);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.full.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.disable(gl.DEPTH_TEST)}
+ function compose(w,h,lens,mode,gain=1,peak=false,dst=null,src=T.full){const hw=w>>1,hh=h>>1;
  const set=(u,k)=>{gl.uniform1f(u.uK,lens?lens.k*k:0);gl.uniform1f(u.uFocus,lens?lens.focus:1);gl.uniform1f(u.uMax,lens?lens.max*k:.01)};
- if(mode===1){quad(R.blur);gl.bindFramebuffer(gl.FRAMEBUFFER,R.half.f);gl.viewport(0,0,hw,hh);gl.bindTexture(gl.TEXTURE_2D,src.tex);gl.generateMipmap(gl.TEXTURE_2D);const u=R.blur.u;gl.uniform1i(u.uT,0);gl.uniform2f(u.uScale,w/MAXW,h/MAXH);gl.uniform2f(u.uPx,2/MAXW,2/MAXH);gl.uniform1f(u.uTaps,lens.taps);set(u,.5);gl.drawArrays(gl.TRIANGLES,0,3)}
- quad(R.out);gl.bindFramebuffer(gl.FRAMEBUFFER,dst);gl.viewport(0,0,w,h);const u=R.out.u;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R.half.tex);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.tex);gl.uniform1i(u.uT,0);gl.uniform1i(u.uB,1);gl.uniform2f(u.uScale,w/MAXW,h/MAXH);gl.uniform2f(u.uScaleB,hw/(MAXW/2),hh/(MAXH/2));gl.uniform2f(u.uPx,1/MAXW,1/MAXH);gl.uniform1f(u.uMode,mode);gl.uniform1f(u.uGain,gain);gl.uniform1f(u.uPeak,peak?1:0);set(u,1);gl.drawArrays(gl.TRIANGLES,0,3)}
+ if(mode===1){quad(R.blur);gl.bindFramebuffer(gl.FRAMEBUFFER,T.half.f);gl.viewport(0,0,hw,hh);gl.bindTexture(gl.TEXTURE_2D,src.tex);gl.generateMipmap(gl.TEXTURE_2D);const u=R.blur.u;gl.uniform1i(u.uT,0);gl.uniform2f(u.uScale,1,1);gl.uniform2f(u.uPx,2/w,2/h);gl.uniform1f(u.uTaps,lens.taps);set(u,.5);gl.drawArrays(gl.TRIANGLES,0,3)}
+ quad(R.out);gl.bindFramebuffer(gl.FRAMEBUFFER,dst);gl.viewport(0,0,w,h);const u=R.out.u;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T.half.tex);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.tex);gl.uniform1i(u.uT,0);gl.uniform1i(u.uB,1);gl.uniform2f(u.uScale,1,1);gl.uniform2f(u.uScaleB,1,1);gl.uniform2f(u.uPx,1/w,1/h);gl.uniform1f(u.uMode,mode);gl.uniform1f(u.uGain,gain);gl.uniform1f(u.uPeak,peak?1:0);set(u,1);gl.drawArrays(gl.TRIANGLES,0,3)}
  // p.trail이 있으면 셔터가 열린 동안의 여러 순간을 평균해 모션 블러를 만든다.
- function camera(ctx,w,h,p,basis,lighting,aperture,isLens,peak,taps){if(!gl||dead)return false;const cw=Math.min(w,MAXW),ch=Math.min(h,MAXH),aspect=p.aspect||16/9,frameW=Math.min(cw,ch*aspect),sensor=p.sensorWidth||36,s=frameW*p.f/sensor;
+ function camera(ctx,w,h,p,basis,lighting,aperture,isLens,peak,taps){if(!gl||dead)return false;const cw=Math.floor(Math.min(w,MAXW)),ch=Math.floor(Math.min(h,MAXH)),aspect=p.aspect||16/9,frameW=Math.min(cw,ch*aspect),sensor=p.sensorWidth||36,s=frameW*p.f/sensor;
  const S=Math.max(p.f*1.5,(p.focus||3)*1000),lens=isLens?{k:p.f*p.f/((aperture||4)*(S-p.f))/sensor*frameW/2,focus:S/1000,max:0,taps}:null;if(lens)lens.max=Math.min(frameW*.045,Math.max(.01,lens.k*Math.max(1,S/1000/.8-1)));
  const one=(q,gain,dst)=>{const b=basis(q),o={env:q.env||p.env,lighting,eye:q.e,...b,sx:frameW*q.f/sensor/(cw/2),sy:s*q.f/p.f/(ch/2)};o.vp=persp(q.e,b.r,b.u,b.f,o.sx,o.sy);scenePass(q,o,cw,ch);compose(cw,ch,lens,lens&&lens.max>.6?1:0,gain,peak,dst)};
- if(p.trail?.length>1){gl.bindFramebuffer(gl.FRAMEBUFFER,R.sum.f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);for(const q of p.trail){const b=basis(q),o={env:p.env,lighting,eye:q.e,...b,sx:frameW*q.f/sensor/(cw/2),sy:frameW*q.f/sensor/(ch/2)};o.vp=persp(q.e,b.r,b.u,b.f,o.sx,o.sy);scenePass(q,o,cw,ch);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);compose(cw,ch,null,3,1/p.trail.length,false,R.sum.f);gl.disable(gl.BLEND)}
- compose(cw,ch,null,0,1,false,null,R.sum)}else one(p,1,null);
- ctx.drawImage(canvas,0,MAXH-ch,cw,ch,0,0,w,h);return true}
+ use(cw,ch);if(p.trail?.length>1){T.sum||=target(cw,ch);gl.bindFramebuffer(gl.FRAMEBUFFER,T.sum.f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);for(const q of p.trail){const b=basis(q),o={env:p.env,lighting,eye:q.e,...b,sx:frameW*q.f/sensor/(cw/2),sy:frameW*q.f/sensor/(ch/2)};o.vp=persp(q.e,b.r,b.u,b.f,o.sx,o.sy);scenePass(q,o,cw,ch);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);compose(cw,ch,null,3,1/p.trail.length,false,T.sum.f);gl.disable(gl.BLEND)}
+ compose(cw,ch,null,0,1,false,null,T.sum)}else one(p,1,null);
+ ctx.drawImage(canvas,0,0,cw,ch,0,0,w,h);return true}
  // 촬영 현장 보기. 배경은 투명하게 남겨 2D 격자 위에 겹친다.
  // 인물과 장소가 그대로면 지난 그림을 다시 쓴다. 카메라 표시는 2D로 따로 그린다.
  const held=document.createElement('canvas');let heldKey='';
  function overview(ctx,w,h,p,view){if(!gl||dead)return false;const key=JSON.stringify([w,h,p.env,cast(p),view,ctx.canvas.gbsScale]);if(key===heldKey){ctx.drawImage(held,0,0,w,h);return true}const q=ctx.canvas.gbsScale||1,k=Math.min(1,MAXW/(w*q),MAXH/(h*q))*q,cw=Math.floor(w*k),ch=Math.floor(h*k),o={env:p.env,ortho:true,eye:view.center,f:view.forward,r:view.right,u:view.up,vp:ortho(view.center,view.right,view.up,view.forward,view.scale*2/w,view.scale*2/h,60,view.ox*2/w,view.oy*2/h)};
- scenePass(p,o,cw,ch);compose(cw,ch,null,2);held.width=cw;held.height=ch;held.getContext('2d').drawImage(canvas,0,MAXH-ch,cw,ch,0,0,cw,ch);heldKey=key;ctx.drawImage(held,0,0,w,h);return true}
- init();return {camera,overview,get soft(){return soft},get ok(){return !!gl&&!dead},cast}
+ use(cw,ch);scenePass(p,o,cw,ch);compose(cw,ch,null,2);held.width=cw;held.height=ch;held.getContext('2d').drawImage(canvas,0,0);heldKey=key;ctx.drawImage(held,0,0,w,h);return true}
+ init();return {camera,overview,get name(){return name},get soft(){return soft},get ok(){return !!gl&&!dead},cast}
 })();

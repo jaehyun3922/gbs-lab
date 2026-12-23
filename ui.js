@@ -100,7 +100,9 @@ function applyPick(){if(!spatialLab())return;if(picked.env)values.env=picked.env
 // 두 인물이 화면에 다 들어오도록 물러난다. 한 명으로 돌아오면 원래 거리로 되돌린다.
 function setCast(c){values.cast=c;const base=defaults().distance;if(base==null)return;const need=['나란히','마주보기'].includes(c)?3.1:c==='앞뒤로'?2.7:0;values.distance=clamp(Math.max(base,need*values.focal/36),defs.distance[1],defs.distance[2])}
 function renderPick(){const box=$('scenePick');box.hidden=!spatialLab()||view==='photo';if(box.hidden)return;box.replaceChildren(...['env','cast'].filter(k=>k==='env'||!FRONT_CAST.has(selected[0])).map(k=>{const l=el('label'),s=el('select');s.id='pick-'+k;l.append(el('span','',k==='cast'&&selected[0]==='pov'?'누구의 눈':defs[k][0]),s);for(const n of k==='cast'&&SOLO_CAST.has(selected[0])?ONE:defs[k][1])s.append(new Option(n,n));s.value=values[k];s.onchange=()=>{picked[k]=s.value;if(k==='cast')setCast(s.value);else values[k]=s.value;renderControls();changed();if(compare)setCompare(compare)};return l}))}
-let settle;function changed(){interacting=true;renderPrompt();draw();clearTimeout(settle);settle=setTimeout(()=>{interacting=false;draw()},160)}
+let settle;let redraw=0,lastRedraw=0;
+// 슬라이더를 빠르게 끌어도 화면 갱신 한 번에 한 번만 그린다. 재생 중이면 재생 쪽에서 그린다.
+function changed(){interacting=true;renderPrompt();redraw||=requestAnimationFrame(ts=>{redraw=0;if(page!=='lab'||playing&&spatialLab())return;if(spatialLab()&&ts-lastRedraw<200)tune((ts-lastRedraw)/1000);lastRedraw=ts;draw()});clearTimeout(settle);settle=setTimeout(()=>{interacting=false;draw()},160)}
 const controlUI={};function renderControls(){const make=k=>{const d=defs[k],wrap=el('div','control'),lab=el('label','',d[0]),out=el('output');lab.htmlFor='control-'+k;lab.append(out);let input;
  if(Array.isArray(d[1])){input=el('select');for(const name of d[1]){const o=el('option','',k==='direction'?directionName(name):name);o.value=name;input.append(o)}}else{input=el('input');if(d.length===2){input.type='text';input.maxLength=28}else Object.assign(input,{type:'range',min:d[1],max:d[2],step:d[4]})}
  input.id='control-'+k;input.value=values[k];const show=()=>{out.textContent=typeof values[k]==='number'?Number(values[k].toFixed(2))+d[5]:'';if(input.type==='range')input.style.setProperty('--fill',(input.value-input.min)/(input.max-input.min)*100+'%')};show();
@@ -154,7 +156,9 @@ $('searchDialog').addEventListener('keydown',e=>{const items=[...$('searchResult
 
 /* ---------- 버튼과 단축키 ---------- */
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})}
-$('helpBtn').onclick=()=>$('helpDialog').showModal();document.querySelector('.logo').onclick=e=>{e.preventDefault();openPage('home')};
+// 그래픽카드를 쓰는지 보여 준다. 쓰지 못하면 CPU가 대신 그려 느리므로 켜는 방법을 안내한다.
+function showGpu(){const on=GBSPrevis.gpu,box=$('gpuInfo'),name=(GBSGpu.name||'').replace(/^ANGLE \((.*)\)$/,'$1');box.replaceChildren(el('b','',on?'그래픽 가속 사용 중':'그래픽 가속이 꺼져 있습니다'),el('p','',on?'그리는 장치: '+(name||'이름 확인 불가')+' · 재생 화질 '+(4-level)+'/4단계. 느린 PC에서는 화질을 자동으로 낮춥니다.':'이 브라우저는 지금 그래픽카드 대신 CPU로 화면을 그려서 재생이 느립니다. Chrome이나 Edge의 설정 > 시스템에서 ‘가능한 경우 그래픽 가속 사용’을 켜고 브라우저를 다시 시작하세요. 원격 접속이나 가상 PC에서는 켜도 느릴 수 있습니다.'))}
+$('slowBtn').hidden=GBSPrevis.gpu;$('slowBtn').onclick=$('helpBtn').onclick=()=>{showGpu();$('helpDialog').showModal()};document.querySelector('.logo').onclick=e=>{e.preventDefault();openPage('home')};
 if(/Mac/.test(navigator.platform))$('searchKey').textContent='⌘ K';
 for(const [id,key] of [['gridToggle','grid'],['focusToggle','focus'],['magToggle','mag']])$(id).onclick=()=>{guides[key]=!guides[key];$(id).setAttribute('aria-pressed',guides[key]);draw()};
 $('layoutBtn').onclick=()=>{layoutSplit=!layoutSplit;save('gbs-layout',layoutSplit);updateView()};
@@ -181,3 +185,5 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 window.addEventListener('popstate',route);
 document.querySelector('.brand').innerHTML='<circle cx="647" cy="317" r="32.5" fill="#fff"/>'+LOGO.map(([d,c,p])=>{const k=c===INK2?'#fff':c===COL.n?'#3f6fd0':c;return '<path d="'+d+'" fill="none" stroke="'+k+'" stroke-width="55.5" stroke-linecap="butt"/>'+(p?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="27.75" fill="'+k+'" stroke="none"/>':'')}).join('');
 renderBoard();route();requestAnimationFrame(loop);
+// 한가할 때 장소와 그리기 프로그램을 미리 준비해 처음 여는 순간의 멈춤을 줄인다.
+if(window.requestIdleCallback)addEventListener('load',()=>{const c=el('canvas');c.width=480;c.height=270;const g=c.getContext('2d'),places=['day','indoorSide','studio','night'],next=()=>{const env=places.shift();if(!env)return;if(!playing&&!interacting)GBSPrevis.camera(g,480,270,{e:[0,1.35,5],target:[0,1.1,0],f:50,ax:0,az:0,roll:0,sensorWidth:36,aspect:16/9,focus:4.6,taps:20,env},0,'',2,true);requestIdleCallback(next)};setTimeout(()=>requestIdleCallback(next),1200)});
