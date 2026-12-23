@@ -34,11 +34,14 @@ function shareLink(){const q=new URLSearchParams({lab:current.id,term:selected[0
 function renderNav(){$('nav').replaceChildren(...RAIL.map(group=>{const g=el('div','rail-group');for(const id of group){const lab=LABS.find(l=>l.id===id),b=el('button','rail-item');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[id]+'"/></svg>';b.append(el('span','',SHORT[id]||PAGE_NAMES[id]));const on=lab?page==='lab'&&current===lab:page===id;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');b.title=lab?lab.ko:PAGE_NAMES[id];b.onclick=()=>{course=null;lab?openTerm({lab,term:lab.terms[0]}):openPage(id)};g.append(b)}return g}))}
 
 /* ---------- 썸네일 ---------- */
-const thumbs=new Map(),queue=[];let pumping=false,hover=null;
-const stillT=e=>({pan:.42,tilt:.4,whippan:.42,crane:.6,shutter:.45}[e.term[0]]??{camera:.8,edit:.5,motion:.55,type:.5,sound:1,effects:.6,lens:.25}[e.lab.id]??0);
+// 미리 저장한 그림(thumbs/*.webp)을 불러온다. 파일이 없으면 그 자리에서 그린다.
+const thumbs=new Map(),queue=[],thumbSrc=e=>'./thumbs/'+e.term[0]+'.webp?v='+THUMB_V;let pumping=false,hover=null;
+const stillT=e=>({pan:.42,tilt:.4,whippan:.42,crane:.6,shutter:.45,fade:.3,smashcut:.62,flash:.55,filmburn:.4,shapetrans:.3,shapewipe:.35}[e.term[0]]??{camera:.8,edit:.5,motion:.55,type:.5,sound:1,effects:.6,lens:.25}[e.lab.id]??0);
 function pump(){pumping=true;const start=performance.now();while(queue.length&&performance.now()-start<24){const [c,e]=queue.shift();if(c.isConnected)paint(c,e)}if(queue.length)setTimeout(pump,playing?90:8);else pumping=false}
-function paint(c,e){let t=thumbs.get(e.term[0]);if(!t){t=el('canvas');t.width=384;t.height=216;renderTermTo(t.getContext('2d'),384,216,e,stillT(e));thumbs.set(e.term[0],t)}c.getContext('2d').drawImage(t,0,0,c.width,c.height)}
-const seen=new IntersectionObserver(list=>{for(const i of list)if(i.isIntersecting){seen.unobserve(i.target);queue.push([i.target,i.target.entry]);if(!pumping)pump()}},{rootMargin:'200px'});
+const put=(c,t)=>c.getContext('2d').drawImage(t,0,0,c.width,c.height);
+function loadThumb(c,e){const id=e.term[0],t=thumbs.get(id);if(t)return put(c,t);const im=new Image();im.src=thumbSrc(e);im.decode().then(()=>{thumbs.set(id,im);if(hover?.c!==c)put(c,im)},()=>{queue.push([c,e]);if(!pumping)pump()})}
+function paint(c,e){let t=thumbs.get(e.term[0]);if(!t){t=el('canvas');t.width=384;t.height=216;renderTermTo(t.getContext('2d'),384,216,e,stillT(e));thumbs.set(e.term[0],t)}put(c,t)}
+const seen=new IntersectionObserver(list=>{for(const i of list)if(i.isIntersecting){seen.unobserve(i.target);loadThumb(i.target,i.target.entry)}},{rootMargin:'200px'});
 function thumb(e){const c=el('canvas');c.width=384;c.height=216;c.entry=e;c.setAttribute('aria-hidden','true');seen.observe(c);return c}
 const moves=e=>['camera','edit','motion','type','sound'].includes(e.lab.id)&&e.term[0]!=='static'||['rack','shutter'].includes(e.term[0])||MOVING_FX.has(e.term[0]);
 const compareMoves=()=>!!compare&&moves(compare);
