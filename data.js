@@ -14,7 +14,7 @@ const LABS=[
 ['tracking','Tracking Shot','트래킹 숏','움직이는 피사체를 따라 카메라가 이동합니다.','피사체의 여정을 강조합니다.','출근하는 구성원과 나란히 움직입니다.','Tracking shot following a walking subject with smooth motion.'],
 ['whippan','Whip Pan','휩 팬','매우 빠르게 수평 회전하는 팬입니다. 실제 촬영에서는 셔터에 따라 모션 블러가 달라집니다.','빠른 장면 전환 및 역동적 리듬을 만듭니다.','여러 사업장을 속도감 있게 연결합니다.','Fast horizontal whip pan with directional motion blur.']
 ]},
-{id:'lens',name:'Lens Lab',ko:'렌즈·화각·심도',icon:'◎',sub:'센서 크기와 초점거리를 바꾸고 피사체 크기, 배경 압축, 초점의 차이를 이해하세요.',terms:[
+{id:'lens',name:'Lens Lab',ko:'렌즈·화각·심도',icon:'◎',sub:'초점거리와 조리개, 카메라 거리를 바꾸고 화각, 배경 압축, 초점의 차이를 이해하세요.',terms:[
 ['wide','Wide Angle','광각 렌즈','짧은 초점거리로 넓은 화각을 담습니다. 같은 프레이밍을 위해 가까이 접근하면 원근 차이가 강조됩니다.','공간을 넓게 보여줍니다.','생산 라인이나 사무실의 규모를 담습니다.','Wide-angle establishing shot with strong spatial depth.'],
 ['normal','Normal Lens','표준 렌즈','풀프레임 기준 약 50mm 전후의 자연스러운 화각을 주는 렌즈입니다.','시선과 가까운 자연스러움을 줍니다.','일상 인터뷰와 관찰 장면.','Natural perspective with a 50mm full-frame lens.'],
 ['tele','Telephoto','망원 렌즈','긴 초점거리와 좁은 화각을 사용합니다. 동일 프레이밍을 위해 거리를 늘리면 배경 압축이 강해 보입니다.','배경을 정돈하고 피사체를 분리합니다.','멀리 있는 인물이나 사물의 디테일.','Telephoto portrait, distant viewpoint, compressed-looking background.'],
@@ -125,3 +125,44 @@ const GUIDE=[
 ['Frame Rate','프레임레이트','초당 표시되는 프레임 수입니다. 촬영과 재생 프레임레이트 차이로 슬로모션 등을 만들 수 있습니다.','촬영, 마스터, 방송 규격을 통일하세요.'],
 ['Resolution','해상도','프레임의 픽셀 가로·세로 크기입니다. 예: 1920×1080, 3840×2160.','최종 상영 장치와 배포 포맷 기준으로 정하세요.']
 ];
+
+// Additional, independently authored practice cards following the full range
+// of standard film techniques. Existing GBS LAB lessons remain available.
+(()=>{
+ const lab=id=>LABS.find(l=>l.id===id);
+ const add=(id,rows)=>lab(id).terms.push(...rows);
+ add('camera',[
+ ['static','Static Shot','고정 숏','프레임과 카메라 위치를 유지하는 기본 숏.','인물의 몸짓이나 화면 내부 변화에 집중한다.','인터뷰, 관찰 장면, 풍경.','Locked-off camera, stationary composition.'],
+ ['dollyout','Dolly Out','돌리 아웃','카메라가 실제 공간에서 피사체를 두고 뒤로 이동한다.','주변 환경과 관계를 드러낸다.','인물에서 행사장 전경으로.','Physical dolly backward with widening composition.'],
+ ['zoomout','Zoom Out','줌 아웃','이동 없이 렌즈의 초점거리를 줄인다.','관찰 위치를 유지하면서 넓은 상황을 드러낸다.','디테일에서 전체로.','Optical zoom out from a fixed camera.'],
+ ['pushin','Push In','푸시 인','피사체를 향해 짧고 완만하게 전진한다.','감정 또는 정보의 중요도를 강조한다.','결심하는 표정, 제품 강조.','Slow subtle push in with gradual acceleration.'],
+ ['pullout','Pull Out','풀 아웃','피사체를 두고 부드럽게 뒤로 멀어진다.','여운과 공간의 맥락을 전달한다.','엔딩, 인물의 고립.','Gentle pull back, final wide framing.']
+ ]);
+ add('framing',[
+ ['dutch','Dutch Angle','더치 앵글','카메라의 광축을 중심으로 수평선을 기울인 상태로 촬영한다.','불균형과 긴장감을 만든다.','불안하거나 역동적인 장면.','A deliberately tilted horizon.'],
+ ['worm','Worm’s-eye View','웜즈 아이 뷰','지면에서 위를 향해 과감하게 올려다본다.','높이와 원근의 과장을 느끼게 한다.','대형 건물과 인물의 위엄.','Extreme upward view from near ground level.'],
+ ['ots','Over the Shoulder','오버 더 숄더','앞 인물의 어깨를 프레임 일부에 둔 채 상대방을 담는다.','대화 상대의 관계와 공간을 유지한다.','대화 장면 전환.','Frame the nearer shoulder in the foreground and the other speaker in focus.'],
+ ['pov','Point of View','시점 숏 (POV)','인물의 눈높이와 시선 위치에서 장면을 보여준다.','관객이 인물의 관찰 경험을 공유한다.','발견과 반응 장면.','First-person viewpoint facing the other subject.'],
+ ['topdown','Top Down','톱 다운','카메라를 피사체 위에 수직으로 두고 아래를 본다.','동선과 배치를 평면적 패턴으로 읽는다.','제품 정물, 회의장 배치.','Straight-down overhead framing.'],
+ ['ground','Ground Level','그라운드 레벨','바닥 높이에서 수평에 가깝게 바라본다.','발걸음과 바닥 질감이 커진다.','이동 동작, 현장 스케치.','Lens at floor height, looking horizontally.'],
+ ['cowboy','Cowboy Shot','카우보이 숏','허벅지 중간부터 머리까지 담는다.','자세와 손의 행동을 함께 보여준다.','진행자, 인물 소개.','Frame from mid-thigh to above the head.'],
+ ['full','Full Shot','풀 숏','머리부터 발끝까지 인물 전체를 담는다.','움직임과 자세를 분명히 전달한다.','워크스루, 동작 설명.','Frame the subject head-to-toe.'],
+ ['establish','Establishing Shot','설정 숏','행동 전 장소를 먼저 보여주는 넓은 화면.','장면의 위치와 규모를 알려준다.','사업장이나 행사장 소개.','Wide establishing frame with the surroundings clearly visible.'],
+ ['two','Two Shot','투 숏','두 사람을 하나의 프레임 안에 담는다.','인물 사이 거리와 관계가 읽힌다.','대화, 공동 작업.','Frame two subjects together in a balanced composition.']
+ ]);
+ const lenses=[[14,'초광각','극적인 원근과 넓은 공간'],[24,'광각','환경과 인물의 관계'],[35,'준광각','공간감을 살린 일상적 화면'],[50,'표준','과장되지 않은 관찰'],[85,'인물용 망원','가까운 표정과 배경 분리'],[135,'망원','멀리 떨어진 피사체와 배경 관계'],[200,'장망원','좁은 시야와 먼 대상 집중']];
+ add('lens',lenses.map(([mm,k,e])=>['lens'+mm,mm+'mm',mm+'mm · '+k,'초점거리 '+mm+'mm 렌즈를 동일 센서·거리 기준으로 비교한다.',e+'를 느낄 수 있다.','렌즈의 화각이 장면에 주는 영향을 비교할 때.',mm+'mm focal length; use the selected sensor and camera distance.']));
+ add('light',[
+ ['butterfly','Butterfly Lighting','버터플라이 조명','정면 위에서 비추어 코 아래 작은 삼각형 그림자를 만든다.','정돈된 대칭과 또렷한 얼굴.','인물 소개, 패션 영상.','Elevated frontal key light with a balanced symmetrical shadow.'],
+ ['looplight','Loop Lighting','루프 조명','정면에서 약간 옆으로 광원을 옮겨 코 옆에 짧은 그림자를 만든다.','입체적이면서 자연스러운 밝기.','인터뷰와 일반 인물 촬영.','Slightly elevated off-axis key light, soft loop-shaped nose shadow.'],
+ ['softlight','Soft Lighting','소프트 조명','피사체에서 본 광원의 면적을 크게 한다.','그림자 가장자리가 부드럽다.','인물 인터뷰, 제품 소개.','Large diffuse soft source, gentle shadow transitions.'],
+ ['hardlight','Hard Lighting','하드 조명','작은 광원을 사용해 선명한 그림자를 만든다.','질감과 긴장감을 강조한다.','산업 장면, 극적 연출.','A compact hard light source with crisp contrast.'],
+ ['backlight','Backlighting','역광','주광원을 인물 뒤쪽에 두고 촬영한다.','윤곽과 배경이 분리되거나 후광이 생긴다.','도입부 인물 등장.','Strong backlight from behind the subject.'],
+ ['silhouette','Silhouette','실루엣','배경을 밝히고 피사체 전면에 빛을 거의 주지 않는다.','인물의 윤곽과 움직임에 집중한다.','정체를 늦게 공개하는 장면.','Dark subject silhouette against a luminous background.'],
+ ['chiaroscuro','Chiaroscuro','키아로스쿠로','밝은 영역과 깊은 어둠을 극적으로 대비한다.','회화적인 명암과 서사적 긴장.','극적인 인물과 오브제.','Strong directional key with deep controlled shadows.'],
+ ['goldenhour','Golden Hour','골든 아워','낮은 각도의 따뜻한 햇빛을 재현한다.','온기와 긴 그림자로 여유를 전달한다.','감성적인 엔딩, 자연 장면.','Low warm-angle sunlight with amber highlights.'],
+ ['moonlight','Moonlight','달빛','차가운 약한 빛으로 야간의 분위기를 재현한다.','고요하고 서늘한 느낌.','밤의 공간, 정적 장면.','Cool low-intensity moonlit ambience.'],
+ ['neon','Neon Lighting','네온 조명','색을 가진 주광과 보조광을 조합한다.','서로 다른 색이 인물과 공간을 나눈다.','도시 야경, 뮤직비디오.','Contrasting magenta and cyan light sources.'],
+ ['practical','Practical Lighting','프랙티컬 조명','프레임 안에 보이는 전등 따위가 빛의 이유가 된다.','자연스러운 공간 분위기.','실내 다큐멘터리, 일상 장면.','Warm motivated lighting from a visible practical lamp.']
+ ]);
+})();
