@@ -63,7 +63,7 @@ for(const id of ['dolly','zoom'])if(TRY[id])TRY[id][0]=TRY[id][0].replace('뒤�
 // 카메라 경로. p는 진행(0~1, 역방향이면 1~0), A는 이동 강도.
 const spline=(P,q)=>{const n=P.length-1,u=clamp(q,0,1)*n,i=Math.min(n-1,Math.floor(u)),t=u-i,g=j=>P[clamp(j,0,n)];return [0,1,2].map(k=>{const a=g(i-1)[k],b=g(i)[k],c=g(i+1)[k],d=g(i+2)[k];return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)})};
 const mixV=(a,b,q)=>a.map((x,i)=>x+(b[i]-x)*q),walker=(who,x,z,yaw,phase=null)=>({who,x,z,yaw,phase});
-const FRONT_CAST=new Set(['revealshot','slider','through']),SOLO_CAST=new Set(['followshot','panfollow','countermove','snorri','bullet','oner','fpv','gimbal']);
+const FRONT_CAST=new Set(['revealshot','slider','through']),SOLO_CAST=new Set(['followshot','panfollow','countermove','snorri','bullet','oner','fpv','gimbal','pov']);
 const CAM={
 followshot({p,t,A,d,h,who}){const az=1.4-6*p*A;return {e:V(.45,h,az+d),target:V(0,1.12,az-.6),az,cast:[walker(who,0,az,Math.PI,t*24)]}},
 panfollow({p,t,A,d,h,who,rev}){const ax=lerp(-4,4,p)*A;return {e:V(0,h,d),target:V(ax+(rev?-.35:.35),1.05,0),ax,cast:[walker(who,ax,0,(rev?-1:1)*1.4,t*22)]}},

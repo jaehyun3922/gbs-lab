@@ -7,7 +7,7 @@ const GBSGpu=(()=>{
  const VS=`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec4 aM;
 uniform mat4 uVP,uSM;uniform vec4 uAt;uniform vec3 uEye,uFwd;out vec3 vP,vN,vC,vL;out float vD,vSm;flat out vec4 vM;
-void main(){float c=cos(uAt.z),s=sin(uAt.z);vec3 p=vec3(aP.x*c+aP.z*s+uAt.x,aP.y,aP.z*c-aP.x*s+uAt.y);vP=p;vN=vec3(aN.x*c+aN.z*s,aN.y,aN.z*c-aN.x*s);vC=aC;vM=aM;
+void main(){float c=cos(uAt.z),s=sin(uAt.z);vec3 p=vec3(aP.x*c+aP.z*s+uAt.x,aP.y+uAt.w,aP.z*c-aP.x*s+uAt.y);vP=p;vN=vec3(aN.x*c+aN.z*s,aN.y,aN.z*c-aN.x*s);vC=aC;vM=aM;
 vec4 l=uSM*vec4(p,1.);vL=l.xyz*.5+.5;vD=dot(p-uEye,uFwd);gl_Position=uVP*vec4(p,1.);}`;
  const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;in vec3 vP,vN,vC,vL;in float vD;flat in vec4 vM;out vec4 o;
@@ -80,7 +80,7 @@ o=vec4(g*uGain,uGain);}`;
  function persp(e,r,u,f,sx,sy){const n=.08,z=170,a=(z+n)/(z-n),b=-2*z*n/(z-n),R0=mul(r,sx),U=mul(u,sy);return new Float32Array([R0[0],U[0],f[0]*a,f[0],R0[1],U[1],f[1]*a,f[1],R0[2],U[2],f[2]*a,f[2],-dot(e,R0),-dot(e,U),-dot(e,f)*a+b,-dot(e,f)])}
  function ortho(c,r,u,f,sx,sy,depth,ox=0,oy=0){const R0=mul(r,sx),U=mul(u,sy),F=mul(f,1/depth);return new Float32Array([R0[0],U[0],F[0],0,R0[1],U[1],F[1],0,R0[2],U[2],F[2],0,-dot(c,R0)+ox,-dot(c,U)+oy,-dot(c,F),1])}
  const cast=p=>p.cast||[{who:'dog',x:p.ax||0,z:p.az||0,yaw:p.yaw||0}];
- function drawScene(pr,scene,people,nearOnly){gl.uniform4f(pr.u.uAt,0,0,0,0);const m=scene;gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,nearOnly?m.near:m.all);for(const q of people){const b=figure(q.who,q.phase),g=mesh(b.id,b.mesh);gl.uniform4f(pr.u.uAt,q.x,q.z,q.yaw||0,0);gl.bindVertexArray(g.vao);gl.drawArrays(gl.TRIANGLES,0,g.all)}}
+ function drawScene(pr,scene,people,nearOnly){gl.uniform4f(pr.u.uAt,0,0,0,0);const m=scene;gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,nearOnly?m.near:m.all);for(const q of people){const b=figure(q.who,q.phase),g=mesh(b.id,b.mesh);gl.uniform4f(pr.u.uAt,q.x,q.z,q.yaw||0,q.y||0);gl.bindVertexArray(g.vao);gl.drawArrays(gl.TRIANGLES,0,g.all)}}
  // 조명 실습의 값이 있으면 장소의 기본 빛 대신 쓴다.
  function light(sky,opt){if(!opt)return {dir:sky.dir,amb:sky.amb,key:sky.keyPow,kc:sky.key,fill:sky.fill,fc:[.84,.93,1.09],rim:sky.rim,soft:.65};const T=opt.temp??5500,a=(opt.angle??-35)*Math.PI/180,l=(opt.lightHeight??40)*Math.PI/180,warm=T<5600?Math.min(1,(5600-T)/3600):0,cool=T>5600?Math.min(1,(T-5600)/3400):0,base=.10+(opt.fill??50)/100*.27;
  return {dir:norm(v(Math.sin(a)*Math.cos(l),Math.sin(l),Math.cos(a)*Math.cos(l))),amb:sky.night?[base*.75,base*.8,base*1.1]:[base,base,base*1.02],key:(opt.key??110)/120*.86,kc:opt.neon?[1,.35,.62]:[1+.09*warm-.16*cool,1-.09*warm,1-.28*warm+.12*cool],fill:(opt.fill??50)/100*.40,fc:opt.neon?[.27,.64,1]:[.84,.93,1.09],rim:(opt.back??30)/100*.75,soft:(opt.softness??60)/100}}
@@ -90,7 +90,7 @@ o=vec4(g*uGain,uGain);}`;
  gl.bindFramebuffer(gl.FRAMEBUFFER,R.msaa);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const top=hex(sky.sky[0]),low=hex(sky.sky[1]),fog=hex(sky.fog[0]);if(!o.ortho){quad(R.sky);const u=R.sky.u;gl.depthMask(false);gl.uniform3fv(u.uTop,top);gl.uniform3fv(u.uLow,low);gl.uniform3fv(u.uR,o.r);gl.uniform3fv(u.uU,o.u);gl.uniform3fv(u.uFwd,o.f);gl.uniform2f(u.uTan,1/o.sx,1/o.sy);gl.uniform1f(u.uNight,sky.night?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true)}
  const pr=R.scene,u=pr.u;gl.useProgram(pr.p);gl.uniformMatrix4fv(u.uVP,false,o.vp);gl.uniformMatrix4fv(u.uSM,false,SM);gl.uniform3fv(u.uEye,o.eye);gl.uniform3fv(u.uFwd,o.f);gl.uniform3fv(u.uAmb,o.ortho?[.46,.46,.48]:L.amb);gl.uniform3fv(u.uKeyDir,L.dir);gl.uniform3fv(u.uKeyCol,L.kc);gl.uniform3fv(u.uFillCol,L.fc);gl.uniform3fv(u.uFog,fog);gl.uniform1f(u.uFogD,sky.fog[1]);gl.uniform1f(u.uKey,o.ortho?.62:L.key);gl.uniform1f(u.uFill,L.fill);gl.uniform1f(u.uRim,L.rim);gl.uniform1f(u.uSoft,L.soft);gl.uniform1f(u.uGlow,sky.glow);gl.uniform1f(u.uNight,sky.night?1:0);gl.uniform1f(u.uOrtho,o.ortho?1:0);gl.uniform1f(u.uSil,o.lighting?.silhouette?1:0);
- const feet=new Float32Array(12);people.slice(0,3).forEach((q,i)=>feet.set([q.x,q.z,.42,0],i*4));gl.uniform4fv(u.uFeet,feet);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R.shTex);gl.uniform1i(u.uShadow,0);drawScene(pr,scene,people,!!o.ortho);
+ const feet=new Float32Array(12);people.slice(0,3).forEach((q,i)=>feet.set([q.x,q.z,q.who==='dog'||q.who==='cat'?.42:0,0],i*4));gl.uniform4fv(u.uFeet,feet);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R.shTex);gl.uniform1i(u.uShadow,0);drawScene(pr,scene,people,!!o.ortho);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.msaa);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.full.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.disable(gl.DEPTH_TEST)}
  function compose(w,h,lens,mode,gain=1,peak=false,dst=null,src=R.full){const hw=w>>1,hh=h>>1;
  const set=(u,k)=>{gl.uniform1f(u.uK,lens?lens.k*k:0);gl.uniform1f(u.uFocus,lens?lens.focus:1);gl.uniform1f(u.uMax,lens?lens.max*k:.01)};

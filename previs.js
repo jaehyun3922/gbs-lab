@@ -1,11 +1,11 @@
 'use strict';
-/* GBS LAB 프리비즈: 같은 장면을 촬영 카메라와 현장 관찰자 두 시점에서 그린다.
+/* gbs lab 프리비즈: 같은 장면을 촬영 카메라와 현장 관찰자 두 시점에서 그린다.
    GPU(gpu.js)를 먼저 쓰고, 쓸 수 없으면 아래 CPU 래스터라이저로 그린다. */
 const GBSPrevis=(()=>{
  const {v,add,sub,mul,dot,cross,norm,clamp,box,tube,env,figure}=GBSWorld;
- const place=(mesh,x,z,yaw)=>{const c=Math.cos(yaw),s=Math.sin(yaw),r=q=>v(q[0]*c+q[2]*s,q[1],q[2]*c-q[0]*s);return mesh.map(o=>({...o,pts:o.pts.map(q=>add(r(q),v(x,0,z))),normal:r(o.normal),vertexNormals:o.vertexNormals?.map(r)}))};
+ const place=(mesh,x,z,yaw,y=0)=>{const c=Math.cos(yaw),s=Math.sin(yaw),r=q=>v(q[0]*c+q[2]*s,q[1],q[2]*c-q[0]*s);return mesh.map(o=>({...o,pts:o.pts.map(q=>add(r(q),v(x,y,z))),normal:r(o.normal),vertexNormals:o.vertexNormals?.map(r)}))};
  // 화면 속 인물 목록: 누가, 어디에, 어느 쪽을 보고 서 있는지. phase가 있으면 걷는 중이다.
- const people=GBSGpu.cast,subjects=p=>people(p).flatMap(q=>{const {mesh}=figure(q.who,q.phase);return q.x||q.z||q.yaw?place(mesh,q.x,q.z,q.yaw||0):mesh});
+ const people=GBSGpu.cast,subjects=p=>people(p).flatMap(q=>{const {mesh}=figure(q.who,q.phase);return q.x||q.z||q.yaw||q.y?place(mesh,q.x,q.z,q.yaw||0,q.y):mesh});
  function cameraBasis(p){let f=norm(sub(p.target,p.e)),r=norm(cross(f,v(0,1,0)));if(Math.hypot(...r)<.001)r=v(1,0,0);let u=norm(cross(r,f)),roll=p.roll||0;return {f,r:add(mul(r,Math.cos(roll)),mul(u,Math.sin(roll))),u:add(mul(u,Math.cos(roll)),mul(r,-Math.sin(roll)))}}
  function path(ctx,points,fill,stroke=null,width=1){if(points.length<2)return;ctx.beginPath();ctx.moveTo(...points[0]);for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
  function background(ctx,w,h,c1,c2){const dpr=ctx.canvas.gbsScale||1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.filter='none';ctx.globalCompositeOperation='source-over';let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
@@ -85,7 +85,7 @@ const GBSPrevis=(()=>{
  let body=[];const basis=[focal.r,focal.u,focal.f],rear=add(p.e,mul(focal.f,-.15));box(body,...rear,.48,.39,.43,'#e5b76e','solid',basis);tube(body,add(p.e,mul(focal.f,.025)),add(p.e,mul(focal.f,.31)),.15,.13,'#e1ece5',10);box(body,p.e[0],p.e[1]+.25,p.e[2],.20,.07,.18,'#ebca83','solid',basis);
  for(let o of body.sort((a,b)=>b.pts.reduce((s,q)=>s+dot(q,forward),0)/b.pts.length-a.pts.reduce((s,q)=>s+dot(q,forward),0)/a.pts.length))path(ctx,o.pts.map(proj),o.c,'#17262a',.4);
  if(lighting){for(let [name,deg,power,col] of [['주광',lighting.angle,lighting.key,'#ffd698'],['보조광',55,lighting.fill,'#9fc7ef'],['역광',160,lighting.back,'#cad5ff']]){const a=deg*Math.PI/180,lp=v(Math.sin(a)*3,lighting.lightHeight/30+1,Math.cos(a)*3),xy=proj(lp);ctx.beginPath();ctx.arc(...xy,8,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();line(xy,proj(v(0,1.3,0)),col,1.3,[4,4]);caption(name+' '+power+'%',xy[0]+11,xy[1]-10,col)}}
- caption('카메라',cp[0]-18,cp[1]+30,'#ff9a75');for(const q of people(p)){const g=proj(v(q.x,0,q.z));caption(q.who==='cat'?'고양이':'강아지',g[0]-18,g[1]+20,'#e8e6e2')}
+ caption(p.eyeOf||'카메라',cp[0]-18,cp[1]+30,'#ff9a75');for(const q of people(p)){if(q.who!=='dog'&&q.who!=='cat')continue;const g=proj(v(q.x,0,q.z));caption(q.who==='cat'?'하냥이':'하댕이',g[0]-18,g[1]+20,'#e8e6e2')}
  function caption(s,x,y,color){ctx.font='600 12px Pretendard, "Malgun Gothic", system-ui, sans-serif';ctx.fillStyle='#1b1c1fe6';ctx.fillRect(x-4,y-12,ctx.measureText(s).width+8,18);ctx.fillStyle=color;ctx.fillText(s,x,y+1)}
  }
  function focusPeaking(ctx,w,h,p,aperture){let state=buffers.get(w+'x'+h);if(!state)return;let image=ctx.getImageData(0,0,w,h),data=image.data,src=new Uint8ClampedArray(data),sw=p.sensorWidth||36,f=p.f,coc=sw/1500,H=f*f/((aperture||4)*coc)+f,D=(p.focus||3)*1000,near=H*D/(H+D-f)/1000,far=H>D-f?H*D/(H-D+f)/1000:Infinity;

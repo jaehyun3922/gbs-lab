@@ -25,7 +25,7 @@ const FramePrompt = (() => {
  if(subject)prompt.push('Subject: '+subject+'.');
  if(action)prompt.push('Action: '+action+'.');
  const place={'스튜디오':'a clean photo studio with a seamless grey backdrop','실내':'a warm wood-panelled cafe interior with pendant lights and depth behind the subject','야외 낮':'a paved city street lined with trees in daylight','야외 밤':'a city street at night with warm string lights in the background'}[v.env]||'';
- const blocking=['revealshot','slider','through'].includes(k)?'':{'나란히':'Two characters stand side by side facing the camera.','마주보기':'Two characters stand facing each other in profile.','앞뒤로':'One character stands in the foreground and a second stands several steps behind.','어깨 너머':'Two characters face each other; the nearer one is seen from behind at the edge of frame.'}[v.cast]||'';
+ const blocking=['pov','revealshot','slider','through'].includes(k)?'':{'나란히':'Two characters stand side by side facing the camera.','마주보기':'Two characters stand facing each other in profile.','앞뒤로':'One character stands in the foreground and a second stands several steps behind.','어깨 너머':'Two characters face each other; the nearer one is seen from behind at the edge of frame.'}[v.cast]||'';
  if(location||(!i2v&&place))prompt.push('Setting: '+(location||place)+'.');
  if(!i2v&&blocking)prompt.push(blocking);
  if(i2v&&!action)prompt.push('Use restrained, plausible subject motion.');
@@ -75,11 +75,11 @@ const FramePrompt = (() => {
  summary.push('이동 강도 '+a+'%'+((k==='tracking'||k==='handheld')?'':' · '+v.direction));
  }else if(id==='lens'){
  if(short&&!['rack','shutter'].includes(k))prompt.push(term[6]);
- if(!short)prompt.push('Aperture f/'+n(v.aperture)+', focus distance '+range(s.focus,e.focus)+', shutter angle '+n(v.shutter)+' degrees.');
+ if(!short)prompt.push('Aperture f/'+n(v.aperture)+', focus distance '+range(s.focus,e.focus)+(k==='shutter'?', shutter speed '+v.shutter+' second':'')+'.');
  if(k==='rack')prompt.push('Shift focus smoothly from the initial focus plane to the selected final focus plane without moving the camera.');
- else if(k==='shutter')prompt.push('Capture lateral subject movement with '+(v.shutter<90?'crisp, short':v.shutter>240?'pronounced':'natural')+' motion blur.');
+ else if(k==='shutter')prompt.push('Capture lateral subject movement with '+({'1/24':'pronounced','1/30':'pronounced','1/50':'natural','1/60':'natural'}[v.shutter]||'crisp, minimal')+' motion blur, '+v.shutter+' second shutter speed.');
  else if(!short)prompt.push('Maintain the selected lens and camera position; use the specified aperture and focus to determine depth of field.');
- summary.push('f/'+n(v.aperture),'초점 '+range(s.focus,e.focus),'셔터 '+v.shutter+'°');
+ summary.push('f/'+n(v.aperture),'초점 '+range(s.focus,e.focus),...(k==='shutter'?['셔터 '+v.shutter+'초']:[]));
  }else{
  if(short)prompt.push(term[6]+(v.comboAngle&&v.comboAngle!==k?' '+({eye:'Eye-level',low:'Low',high:'High',dutch:'Dutch tilt',bird:'Bird\u2019s-eye',worm:'Worm\u2019s-eye',ots:'Over-the-shoulder',pov:'First-person',topdown:'Straight top-down',ground:'Ground-level'}[v.comboAngle])+' camera angle.':'')+(v.comboShot&&v.comboShot!==k?' Shot size: '+({ecu:'extreme close-up',cu:'close-up',mcu:'medium close-up',ms:'medium shot',cowboy:'cowboy shot',full:'full shot',ws:'wide shot',ews:'extreme wide shot',establish:'establishing shot',two:'two shot'}[v.comboShot])+'.':''),'Locked camera.');
  else prompt.push('Lock the framing at the specified camera position and aim at a target height of '+n(v.target)+' m. Intended framing: '+name+(v.comboAngle?' with '+v.comboAngle+' camera angle':'')+(v.comboShot?' and '+v.comboShot+' shot size':'')+'; prioritize the specified camera settings if the shot name and framing differ.');

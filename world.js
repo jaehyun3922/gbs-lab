@@ -36,6 +36,7 @@ const GBSWorld=(()=>{
  // 뒤쪽 패널 위에 붙인 새틴 아크릴 로고
  tag(m,0,o=>({far:o.kind==='wall'||o.kind==='floor',mat:o.kind==='wall'?[1,.02,0,0]:o.kind==='floor'?[1,.05,0,0]:[1,.10,0,0]}));
  logo(m,v(0,2.80,-5.80),v(1,0,0),v(0,1,0),1.75,.09,[0,.35,0,0]);
+ part(m,[0,.15,0,0],()=>word(m,'SK hynix',.42,.08,'#38322f',v(4.35,3.1,-5.74)),true);
  return m}
  // 수평 단면을 쌓고 면마다 밝기를 조금씩 달리해 로우폴리 질감을 만든다. col은 색 또는 (중심점)=>색.
  function lowpoly(m,rings,col,seg=12,vary=.035){
@@ -47,7 +48,7 @@ const GBSWorld=(()=>{
  if(j%2){tri(A[i],B[i],B[k],n);tri(A[i],B[k],A[k],n+3)}else{tri(A[i],B[i],A[k],n);tri(A[k],B[i],B[k],n+3)}}
  face(m,pts[0],pick(pts[0][0]));face(m,[...pts.at(-1)].reverse(),pick(pts.at(-1)[0]))}
  const loose=(m,n=1)=>{for(let i=m.length-n;i<m.length;i++){m[i].cull=false;m[i].doubleSided=true}};
- // 흰 강아지 캐릭터: 면이 보이는 폴리곤 메시. 앞쪽은 +z, 바닥은 y=0, 키 약 1.78m.
+ // 흰 하댕이 캐릭터: 면이 보이는 폴리곤 메시. 앞쪽은 +z, 바닥은 y=0, 키 약 1.78m.
  const FUR='#d3d8de',DARK='#24262b';
  function dog(walkPhase=null,collar='#3d8bdb'){
  const m=[],swing=walkPhase===null?0:Math.sin(walkPhase),bob=walkPhase===null?0:Math.abs(Math.cos(walkPhase))*.025;
@@ -93,7 +94,7 @@ const GBSWorld=(()=>{
  if(bob)for(const o of m)o.pts=o.pts.map(q=>q[1]>.3?v(q[0],q[1]+bob,q[2]):q);
  return m}
 
- // 삼색 고양이 캐릭터. 얼굴의 주황 무늬, 회색 목 고리, 주황 벨트와 네모 버클, 팔다리 줄무늬가 특징.
+ // 삼색 하냥이 캐릭터. 얼굴의 주황 무늬, 회색 목 고리, 주황 벨트와 네모 버클, 팔다리 줄무늬가 특징.
  const CAT='#dcdcda',ORANGE='#e08528',BROWN='#4a322c',GREY='#9fa1a3';
  function cat(walkPhase=null){
  const m=[],swing=walkPhase===null?0:Math.sin(walkPhase),bob=walkPhase===null?0:Math.abs(Math.cos(walkPhase))*.025;
@@ -131,12 +132,12 @@ const GBSWorld=(()=>{
 
  // 면 묶음에 재질과 배치 정보를 붙인다. mat=[무늬, 반사, 발광, 한쪽 면만]. far는 촬영 현장 보기에서 숨기는 벽·건물.
  const tag=(m,from,o)=>{for(let i=from;i<m.length;i++)Object.assign(m[i],typeof o==='function'?o(m[i]):o)};
- // GBS 로고를 두께가 있는 입체 간판으로 만든다. 원본 도형의 좌표(픽셀)를 그대로 쓴다.
+ // gbs 로고를 두께가 있는 입체 간판으로 만든다. 원본 도형의 좌표(픽셀)를 그대로 쓴다.
  const INK='#38322f';
  function logo(out,at,right,up,width,depth,mat,colorOf=c=>c){
  const normal=norm(cross(right,up)),k=width/677,P=(x,y,z)=>add(add(add(at,mul(right,(x-952.5)*k)),mul(up,(476-y)*k)),mul(normal,z)),from=out.length;let layer=0;
- const strip=(pairs,c)=>{const col=colorOf(c),z=depth+(layer++)*width*.0009,q=(p,h)=>P(p[0],p[1],h),raw=(pts)=>{face(out,pts,col);loose(out);out.at(-1).c=col};
- for(let i=0;i<pairs.length-1;i++){const [a,b]=pairs[i],[c1,d]=pairs[i+1];raw([q(a,z),q(b,z),q(d,z),q(c1,z)]);raw([q(a,0),q(a,z),q(c1,z),q(c1,0)]);raw([q(b,0),q(b,z),q(d,z),q(d,0)]);raw([q(a,0),q(b,0),q(d,0),q(c1,0)])}
+ const strip=(pairs,c)=>{const col=colorOf(c),z=depth+layer*width*.0009,z0=-(layer++)*width*.0009,q=(p,h)=>P(p[0],p[1],h),raw=(pts)=>{face(out,pts,col);loose(out);out.at(-1).c=col};
+ for(let i=0;i<pairs.length-1;i++){const [a,b]=pairs[i],[c1,d]=pairs[i+1];raw([q(a,z),q(b,z),q(d,z),q(c1,z)]);raw([q(a,0),q(a,z),q(c1,z),q(c1,0)]);raw([q(b,0),q(b,z),q(d,z),q(d,0)]);raw([q(a,z0),q(b,z0),q(d,z0),q(c1,z0)])}
  for(const [a,b] of [pairs[0],pairs.at(-1)])raw([q(a,0),q(b,0),q(b,z),q(a,z)])};
  const arc=(cx,cy,a0,a1,ro=125.5,ri=70)=>{const n=Math.max(4,Math.ceil(Math.abs(a1-a0)/7.5));return Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180,c=Math.cos(a),s=-Math.sin(a);return [[cx+c*ro,cy+s*ro],[cx+c*ri,cy+s*ri]]})},
  dot2=(x,y,r)=>Array.from({length:13},(_,i)=>{const a=i*Math.PI/12,c=Math.cos(a)*r,s=Math.sin(a)*r;return [[x-c,y-s],[x-c,y+s]]}),cap=(x,y,r,up2)=>Array.from({length:9},(_,i)=>{const a=i*Math.PI/8,c=Math.cos(a)*r,s=Math.sin(a)*r;return [[x-c,y+(up2?-s:s)],[x-c,y]]});
@@ -174,6 +175,7 @@ const GBSWorld=(()=>{
  part(m,M.wood,()=>{for(let i=0;i<4;i++)box(m,-3.9+i*.13,.46,1.0,.10,.05,1.7,'#9c6d49')});part(m,M.metal,()=>{for(const z of [.35,1.65])box(m,-3.7,.23,z,.45,.44,.06,'#3b4147')});
  // 콘크리트 받침 위에 세운 도장 철제 로고 조형물
  part(m,M.stone,()=>{box(m,-3.35,.20,-4.6,2.75,.40,.80,'#a7a59f');box(m,-3.35,.43,-4.6,2.60,.06,.68,'#8d8b86')});
+ part(m,[0,.1,0,0],()=>word(m,'SKMS',.40,.05,'#f4ead6',v(4.35,.34,-4.08)));
  logo(m,v(-3.35,1.27,-4.75),norm(v(1,0,-.16)),v(0,1,0),2.40,.26,[6,.42,0,0]);
  return m}
  function indoor(sign=0){const m=[],H=4.3,z0=22,z1=-13.5,D=z0-z1;
@@ -184,6 +186,7 @@ const GBSWorld=(()=>{
  part(m,M.wood,()=>{for(let x=-5.8;x<5.9;x+=.42)box(m,x,H/2,z1+.09,.17,H,.13,'#a0764f')},true);
  part(m,[0,0,.60,0],()=>box(m,sign,2.45,z1+.19,3.9,2.65,.05,'#f6e2c0'),true);
  {const n=m.length;logo(m,v(sign,2.45,z1+.26),v(1,0,0),v(0,1,0),3.2,.14,[2,.12,0,0]);tag(m,n,{far:true})}
+ part(m,[0,.15,0,0],()=>word(m,'SUPEX',.62,.12,'#f3e6cd',v(-3.75,2.2,z1+.28)),true);
  // 왼쪽 창: 밝은 유리와 창틀
  for(let z=-11;z<18;z+=3.6){part(m,[7,0,1.0,0],()=>{const f=m.length;face(m,[v(-5.96,.7,z+1.3),v(-5.96,.7,z-1.3),v(-5.96,3.5,z-1.3),v(-5.96,3.5,z+1.3)],'#dcebf5','wall',true);m[f].cull=true},true);part(m,M.wood,()=>{for(const q of [-1.33,0,1.33])box(m,-5.92,2.1,z+q,.10,2.9,.07,'#59422f');for(const y of [.68,2.5,3.52])box(m,-5.92,y,z,.12,.07,2.7,'#59422f')},true)}
  // 오른쪽 선반: 책과 화분
@@ -195,6 +198,9 @@ const GBSWorld=(()=>{
  table(-3.1,-2.7,'#8d6343');table(3.2,-4.4,'#a87a52');table(-3.2,-6.6,'#8d6343');table(3.1,-8.6,'#a87a52',true);table(-3.4,2.3,'#a87a52');
  for(const [x,z,r] of [[4.9,-1.6,.62],[-5.0,-4.8,.58],[4.9,-11.5,.7],[-4.9,-11.8,.7],[4.9,4.2,.6]]){part(m,M.stone,()=>tube(m,v(x,0,z),v(x,.55,z),.22,.30,'#c7bfb1',12),z<-7);part(m,M.leaf,()=>{leafBall(m,x,1.15,z,r,'#5f8f5c');leafBall(m,x+.2,1.6,z+.1,r*.62,'#79a566')},z<-7)}
  return m}
+ // 직선 획으로 짠 입체 글자. 가로 가운데와 바닥이 원점이다.
+ const STROKE={S:[4,[4,6,0,6],[0,6,0,3],[0,3,4,3],[4,3,4,0],[4,0,0,0]],U:[4,[0,6,0,0],[0,0,4,0],[4,0,4,6]],P:[4,[0,0,0,6],[0,6,4,6],[4,6,4,2.8],[4,2.8,0,2.8]],E:[3.6,[0,0,0,6],[0,6,3.6,6],[0,3,3.1,3],[0,0,3.6,0]],X:[4,[0,0,4,6],[0,6,4,0]],K:[4,[0,0,0,6],[0,2.4,4,6],[1.3,3.5,4,0]],M:[5,[0,0,0,6],[5,0,5,6],[0,6,2.5,2.4],[2.5,2.4,5,6]],h:[3,[0,0,0,6],[0,3.7,3,3.7],[3,3.7,3,0]],y:[3,[0,3.7,1.5,.4],[3,3.7,.7,-1.6]],n:[3,[0,0,0,3.7],[0,3.7,3,3.7],[3,3.7,3,0]],i:[0,[0,0,0,3.7],[0,5.8,0,5.95]],x:[3,[0,0,3,3.7],[0,3.7,3,0]],' ':[1]};
+ function word(m,s,height,depth,c,at=v(0,0,0)){const T=1.15,k=height/(6+T),L=[...s].map(q=>STROKE[q]||STROKE[' ']),W=L.reduce((x,q)=>x+q[0]+T+.75,0)-.75;let x=-W/2+T/2;for(const [w,...seg] of L){for(const [a,b,e,f] of seg){const n=Math.hypot(e-a,f-b)||1,r=v((e-a)/n,(f-b)/n,0),u=v(-r[1],r[0],0);box(m,at[0]+(x+(a+e)/2)*k,at[1]+((b+f)/2+T/2)*k,at[2],(n+T)*k,T*k,depth,c,'solid',[r,u,v(0,0,1)])}x+=w+T+.75}}
  const SKY={
  green:{name:'크로마키',amb:[.62,.62,.62],key:[1,1,1],keyPow:.34,dir:norm(v(-.4,.7,.7)),fill:.16,rim:.1,sky:['#2fb552','#2fb552'],fog:['#2fb552',0],glow:1},
  studio:{name:'스튜디오',amb:[.42,.42,.42],key:[1,1,1],keyPow:.72,dir:norm(v(-.60,.72,.62)),fill:.22,rim:.24,sky:['#c9c8c4','#bdbcb8'],fog:['#c7c6c1',0],glow:1},
@@ -203,8 +209,22 @@ const GBSWorld=(()=>{
  night:{name:'야외 밤',amb:[.27,.28,.38],key:[1.10,.88,.64],keyPow:.88,dir:norm(v(-.55,.55,.70)),fill:.12,rim:.40,sky:['#0c1230','#3a3252'],fog:['#262747',.011],glow:2.3,night:true}};
  // 인물이 한 명이면 머리에 가리지 않도록 간판을 옆으로 옮긴다.
  const indoorSide=()=>indoor(3.3);SKY.indoorSide=SKY.indoor;
- const makers={green:screen,studio,indoor,indoorSide,day:outdoor,night:outdoor},built=new Map(),env=id=>{const fn=makers[id]||studio;if(!built.has(fn))built.set(fn,fn());return built.get(fn)};
+ SKY.stage={name:'3D 무대',amb:[.60,.59,.58],key:[1.04,1,.94],keyPow:.55,dir:norm(v(-.55,.80,.50)),fill:.16,rim:.16,sky:['#e9e2d6','#e9e2d6'],fog:['#e9e2d6',.075],glow:1};
+ const backdrop=()=>{const m=[];sheet(m,v(-40,0,14),v(80,0,0),v(0,0,-70),16,16,'#e6dfd2',M.plain,true,'floor');return m};
+ const makers={stage:backdrop,green:screen,studio,indoor,indoorSide,day:outdoor,night:outdoor},built=new Map(),env=id=>{const fn=makers[id]||studio;if(!built.has(fn))built.set(fn,fn());return built.get(fn)};
  // 걷는 동작은 한 바퀴를 16장으로 나눠 한 번만 만든다.
- const bodies=new Map(),figure=(who,phase)=>{const n=phase==null?-1:((Math.round(phase/(Math.PI*2)*16)%16)+16)%16,id=who+n;if(!bodies.has(id))bodies.set(id,(who==='cat'?cat:dog)(n<0?null:n*Math.PI/8));return {id,mesh:bodies.get(id)}};
+ const bodies=new Map(),props={
+ // 삼각대에 올린 카메라. 렌즈가 +z를 본다.
+ tripod(){const m=[];part(m,M.metal,()=>{for(let i=0;i<3;i++){const a=i*Math.PI*2/3+.5;tube(m,v(Math.sin(a)*.34,0,Math.cos(a)*.34),v(0,.74,0),.018,.026,'#34373c',7)}tube(m,v(0,.70,0),v(0,.86,0),.04,.05,'#34373c',10);box(m,0,.99,-.04,.27,.21,.30,'#2b2d32');box(m,0,1.13,-.05,.07,.07,.24,'#3b3e44');box(m,.175,1.02,.0,.09,.13,.02,'#4a4d54');tube(m,v(0,.99,.10),v(0,.99,.29),.085,.095,'#1d1e22',18);tube(m,v(0,.99,.285),v(0,.99,.30),.099,.099,'#d9562f',18);tube(m,v(0,.99,.29),v(0,.99,.303),.074,.074,'#3d6fa8',18)});part(m,[0,0,1.2,0],()=>ellipsoid(m,v(.09,1.065,.115),v(.016,.016,.012),'#ff3b2f',8,6));return m},
+ pawdog(){return paws(FUR,FUR)},pawcat(){return paws('#dcdcda',GREY)},
+ logo3(){const m=[];logo(m,v(0,0,-.17),v(1,0,0),v(0,1,0),2.9,.34,[0,.30,0,0]);return m},
+ disc(){const m=[];part(m,[0,.12,0,0],()=>{tube(m,v(0,0,0),v(0,.14,0),1.75,1.75,'#d8cfbf',48);tube(m,v(0,.14,0),v(0,.17,0),1.70,1.70,'#efe8da',48)});return m},
+ sub(){const m=[];box(m,0,.05,0,2.9,.10,2.9,'#2f7a5c');part(m,M.metal,()=>{for(let i=0;i<14;i++)for(const s of [-1,1]){box(m,(i-6.5)*.2,.105,s*1.34,.09,.02,.13,'#e2b659');box(m,s*1.34,.105,(i-6.5)*.2,.13,.02,.09,'#e2b659')}});return m},
+ die(){const m=[];part(m,[0,.20,0,0],()=>{box(m,0,.055,0,2.2,.10,2.2,'#4d6ea8');box(m,0,.108,0,2.02,.008,2.02,'#6f93cf');for(let i=-1;i<2;i++)box(m,i*.5,.114,0,.035,.006,1.9,'#a9c4ee')});return m},
+ lid(){const m=[];part(m,[0,.35,0,0],()=>box(m,0,.09,0,2.4,.18,2.4,'#c9ccd1'));part(m,[0,.1,0,0],()=>{const n=m.length;word(m,'SUPEX',.42,.02,'#38322f');for(let i=n;i<m.length;i++){m[i].pts=m[i].pts.map(p=>v(p[0],.18+p[2],.21-p[1]));m[i].normal=v(m[i].normal[0],m[i].normal[2],-m[i].normal[1])}});return m},
+ word([s,c,d]){const m=[];part(m,[0,.12,0,0],()=>word(m,s,1.4,.02+(+d||0)*.075,c));return m},
+ cube([w,c]){const m=[];w=+w;box(m,0,w/2+.02,0,w,w,w,c);return m}},
+ paws=(c,b)=>{const m=[];for(const s of [-1,1]){ellipsoid(m,v(s*.20,-.155,0),v(.052,.043,.10),c,14,10);tube(m,v(s*.215,-.18,.16),v(s*.203,-.16,.05),.050,.050,b,12)}return m},
+ figure=(who,phase)=>{const [kind,...arg]=who.split(':');if(props[kind]){if(!bodies.has(who))bodies.set(who,props[kind](arg));return {id:who,mesh:bodies.get(who)}}const n=phase==null?-1:((Math.round(phase/(Math.PI*2)*16)%16)+16)%16,id=who+n;if(!bodies.has(id))bodies.set(id,(who==='cat'?cat:dog)(n<0?null:n*Math.PI/8));return {id,mesh:bodies.get(id)}};
  return {v,add,sub,mul,dot,cross,norm,clamp,box,tube,face,env,figure,logo,SKY};
 })();

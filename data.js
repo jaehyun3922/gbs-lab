@@ -109,7 +109,7 @@ const LABS=[
 ]}
 ];
 // Additional, independently authored practice cards following the full range
-// of standard film techniques. Existing GBS LAB lessons remain available.
+// of standard film techniques. Existing gbs lab lessons remain available.
 (()=>{
  const lab=id=>LABS.find(l=>l.id===id);
  const add=(id,rows)=>lab(id).terms.push(...rows);
