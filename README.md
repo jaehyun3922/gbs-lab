@@ -1,24 +1,31 @@
 # GBS LAB
-Korean-language interactive filmmaking training studio. Static hosting, no runtime APIs/accounts/CDNs/telemetry. Open the index.html through static hosting (or directly from the supplied source folder). Media uploads use local object URLs; learning progress is stored locally.
 
-- Camera / lens / framing: shared 3D previsualization set with real geometric mannequin, independent external perspective or top view, animated camera path and optical frustum, synchronized camera-view output. Camera views are educational simulated renders, not actual recorded footage.
-- Other modules: original/source versus applied effect or motion/audio analysis. Photo mode uses flat image transformations only; it is not arbitrary viewpoint synthesis or physical relighting. Supplied photo example is AI-generated.
-- Select a technique to play immediately, change the controls, scrub the timeline, and open the AI prompt builder for English text-to-video/image-to-video directions. Camera endpoints are calculated from simulator settings. It does not generate a video or send user content to an external API.
-- Desktop layout pairs the two monitors and exposes the presets, transport, controls and concise explanation; mobile stacks panels. Optional long prompt details are collapsed by default.
+카메라 무빙, 렌즈, 조명, 편집, 모션그래픽 용어를 직접 움직여 보며 익히는 한국어 영상 제작 실습 사이트입니다. 빌드 과정, 외부 API, 계정, CDN, 사용 기록 수집이 없는 정적 사이트이며 `index.html`을 그대로 호스팅하면 됩니다. 데스크톱(1366px 이상)을 기준으로 설계했습니다.
 
-V4: 119 practice cards, covering the 59 ONMARK reference categories with independently authored content. Smooth shaded depth-buffered software rasterization runs without WebGL. Product and human subjects, camera metadata, sensor/ratio, camera parameter dragging, guide overlays, storyboard capture, and shareable numeric settings links. Actual rendering remains a simplified educational preview, not a real recording or professional physical lighting/optical simulation. The UI groups production tasks and places advanced controls behind a disclosure.
+## 화면
 
-Default subject is a smoothly shaded full-body atelier mannequin with a simplified carved facial profile; the product studio subject remains an optional switch. Both use actual 3D geometry.
+- **홈** – 옆에서 본 촬영장에서 카메라를 끌면 화면, 용어, 프롬프트가 함께 바뀝니다. 학습 코스 5개와 분야별 목록이 있습니다.
+- **탐색** – 기법 140개를 분야, 느낌, 입문 여부로 거릅니다. 마우스를 올리면 움직임이 재생됩니다.
+- **실습실** – 기법 목록, 촬영 화면, 촬영 현장, 설정, 설명을 한 화면에 둡니다. 헷갈리기 쉬운 두 기법을 나란히 재생해 비교할 수 있습니다.
+- **제작 과정** – 기획부터 납품까지 쓰는 용어 모음입니다.
+- **콘티** – 화면을 최대 24장 담아 순서를 바꾸고 메모를 붙여 인쇄하거나 PDF로 저장합니다.
 
-## Mannequin geometry / license
+단축키: `Ctrl K` 또는 `/` 검색, `Space` 재생, 방향키 기법 이동과 시간 이동, `G` 삼분할, `F` 전체 화면, `C` 콘티에 담기.
 
-The anatomical head, eyes, hands, and fitted body silhouette are adapted from MakeHuman base.obj (CC0 1.0), modified and reduced for this real-time renderer. Pose, material and scene are custom. Source: https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj ; asset license: https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md.
+## 파일
 
-## Garment credits
+| 파일 | 내용 |
+| --- | --- |
+| `data.js` | 분야와 기법의 기본 설명 |
+| `motion.js` | 모션그래픽 추가 기법, 목록 묶음, 학습 코스, 해 보기 과제 |
+| `notes.js` | 느낌 분류, 주의할 점, 헷갈리기 쉬운 기법 |
+| `prompt.js` | AI 영상용 영어 프롬프트 |
+| `previs.js` | WebGL 없이 CPU로 그리는 3D 촬영장과 강아지 캐릭터 |
+| `app.js` | 기법별 화면 계산과 그리기 |
+| `ui.js` | 페이지 이동, 검색, 비교, 콘티, 저장 |
 
-- Buttoned shirt: [Elvs Male shirt untucked bd1](https://files.makehumancommunity.org/sites/default/files/clothes/2512/2138248340/mens_shirt_untuck_elvbhp1f.obj), Elvaerwyn, CC-BY (source metadata and OBJ header specify CC-BY; no version specified). Fitted to neutral base, posed, simplified, recolored white and altered drape/button detailing. License family: https://creativecommons.org/licenses/by/4.0/ (reference only; source does not specify a version).
-- Wool pants: [Wool Pants](https://files.makehumancommunity.org/sites/default/files/clothes/1968/545215798/pants_wool.obj), Margaret Toigo (MRT), CC0 1.0. Fitted, posed, simplified and recolored charcoal.
-- [MakeHuman community asset metadata](https://files.makehumancommunity.org/sites/default/files/assets.json) (entries 1800 and 1194).
+## 한계
 
-## Subject options (v8)
-The default subject is an original flat-shaded low-poly adult character, with a blue T-shirt, charcoal trousers, white sneakers, and polygonal hair/face. The faceless articulated white mannequin and separate dressed anatomical figure are optional. All options are three-dimensional and use the same camera pose for observer and camera renders.
+- 화면은 교육용 시뮬레이션이며 실제 촬영본이 아닙니다. 조명과 심도는 근사치입니다.
+- 직접 연 사진과 영상은 2D 크롭과 이동으로 흉내 냅니다. 파일은 브라우저 밖으로 전송되지 않습니다.
+- 저장, 학습 진도, 콘티는 이 브라우저의 localStorage에만 남습니다.

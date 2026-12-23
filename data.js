@@ -33,7 +33,7 @@ const LABS=[
 ['low','Low Angle','로우 앵글','피사체보다 낮은 카메라에서 위를 향해 촬영합니다.','웅장함과 힘을 표현할 수 있습니다.','대규모 설비나 인물의 존재감.','Low-angle shot looking upward at the subject.'],
 ['high','High Angle','하이 앵글','피사체보다 높은 카메라에서 아래를 향해 촬영합니다.','공간 관계를 보여주거나 작게 느껴지게 합니다.','작업 공간을 위에서 관찰합니다.','High-angle shot looking down at the subject.'],
 ['eye','Eye Level','아이 레벨','카메라 높이를 피사체의 눈높이와 비슷하게 설정합니다.','자연스럽고 동등한 관점입니다.','인터뷰와 대화 장면.','Eye-level shot with a neutral perspective.'],
-['bird','Bird’s-eye View','버드아이 뷰','높은 위치에서 거의 수직으로 내려다봅니다.','전체 배치와 패턴을 강조합니다.','대규모 행사의 좌석 구성이나 공간.','Overhead bird’s-eye view looking straight down.']
+['bird','Bird’s-eye View','버즈 아이 뷰','높은 위치에서 거의 수직으로 내려다봅니다.','전체 배치와 패턴을 강조합니다.','대규모 행사의 좌석 구성이나 공간.','Overhead bird’s-eye view looking straight down.']
 ]},
 {id:'compose',name:'Composition Lab',ko:'구도·화면비',icon:'▦',sub:'피사체 위치와 화면비를 바꿔 시선, 여백, 균형을 학습하세요.',terms:[
 ['thirds','Rule of Thirds','삼분할 구도','화면을 가로·세로 3등분해 교차점이나 선을 기준으로 배치합니다.','균형 있는 시선 흐름을 유도합니다.','인터뷰 인물을 한쪽에 놓고 자막 공간을 확보합니다.','Compose using the rule of thirds, natural negative space.'],
@@ -44,7 +44,7 @@ const LABS=[
 ['ratio','Aspect Ratio','화면비','영상 프레임의 가로와 세로 비율입니다.','가로형과 세로형 등 전달 환경에 맞춥니다.','사내 방송 16:9와 숏폼 9:16을 비교합니다.','Compose for the target aspect ratio with safe framing.'],
 ['headroom','Headroom / Look Room','헤드룸 / 룩룸','인물 머리 위 공간과 시선 방향의 여유 공간을 뜻합니다.','편안한 화면과 자연스러운 시선 방향을 만듭니다.','인터뷰 인물 크롭을 조정합니다.','Maintain comfortable headroom and look room.']
 ]},
-{id:'light',name:'Lighting Lab',ko:'조명·광원',icon:'☀',sub:'같은 실사형 장면에 광원 방향, 밝기, 명암비와 색온도의 교육용 근사 효과를 적용하세요.',terms:[
+{id:'light',name:'Lighting Lab',ko:'조명·광원',icon:'☀',sub:'같은 3D 세트에서 광원의 방향, 밝기, 명암비와 색온도를 바꿔 보세요.',terms:[
 ['three','Three-point Lighting','3점 조명','주광, 보조광, 역광을 조합해 피사체의 형태와 배경 분리를 조절합니다.','정돈된 입체감과 자연스러움을 줍니다.','인터뷰 촬영의 기본 세팅.','Three-point lighting with balanced key, fill and rim lights.'],
 ['highkey','High-key Lighting','하이키 조명','전체 밝기가 높고 어두운 그림자 대비가 적은 조명 스타일입니다.','밝고 친근한 느낌을 줍니다.','교육 콘텐츠와 홍보 영상.','High-key lighting, soft shadows and bright tonal range.'],
 ['lowkey','Low-key Lighting','로우키 조명','어두운 영역과 명암 대비를 강조하는 스타일입니다.','긴장감과 깊이를 형성합니다.','브랜드 필름의 극적인 도입부.','Low-key lighting with deep shadows and controlled highlights.'],
@@ -53,7 +53,7 @@ const LABS=[
 ['rim','Rim / Back Light','림 / 백라이트','피사체 뒤쪽에서 빛을 비춰 윤곽과 배경을 분리합니다.','인물과 배경을 시각적으로 나눕니다.','무대 및 브랜드 필름 인물 장면.','Subtle rim light defining the subject against the background.'],
 ['temperature','Color Temperature','색온도','광원의 색 성격을 켈빈(K)으로 나타냅니다. 낮은 색온도는 따뜻한 백색, 높은 색온도는 차가운 백색을 가집니다.','장면의 따뜻함과 차가움을 조절합니다.','광원과 카메라 화이트밸런스를 맞춥니다.','Controlled warm and cool lighting with intentional white balance.']
 ]},
-{id:'color',name:'Color Lab',ko:'색감·컬러 그레이딩',icon:'◐',sub:'실사형 참고 이미지 또는 직접 업로드한 사진·영상으로 컬러의 변화를 비교하세요.',terms:[
+{id:'color',name:'Color Lab',ko:'색감·컬러 그레이딩',icon:'◐',sub:'기본 장면이나 직접 연 사진·영상으로 컬러의 변화를 비교하세요.',terms:[
 ['neutral','Color Correction','컬러 커렉션','노출과 색 균형을 보정해 장면을 자연스럽고 일관되게 만듭니다.','기술적 균일성을 확보합니다.','여러 카메라의 영상 톤을 맞춥니다.','Natural color correction, balanced exposure and white balance.'],
 ['cinematic','Color Grading','컬러 그레이딩','색과 대비, 톤의 관계를 창의적으로 조절해 의도한 분위기를 만듭니다.','작품에 일관된 정서를 부여합니다.','브랜드 필름 전체 톤 설계.','Subtle cinematic color grade, controlled contrast and natural skin tones.'],
 ['teal','Teal & Orange','틸 앤 오렌지','청록 계열과 따뜻한 주황 계열의 대비를 사용하는 색 스타일입니다.','피사체와 배경의 색 대비를 높입니다.','현대적이고 극적인 룩.','Teal shadows and natural warm highlights, restrained cinematic look.'],
@@ -70,7 +70,7 @@ const LABS=[
 ['wipe','Wipe','와이프','경계가 이동하며 다음 장면을 드러냅니다.','그래픽적이고 명확한 전환.','정보 영상의 챕터 전환.','Smooth wipe transition revealing the next shot.'],
 ['mask','Mask Transition','마스크 트랜지션','마스크 경계를 애니메이션해 다음 장면을 드러냅니다.','형태나 사물을 활용한 연결.','로고 또는 원형 그래픽 전환.','Circular mask reveal transitioning to the next shot.'],
 ['slide','Slide Transition','슬라이드 전환','두 화면을 밀고 당기며 공간이 이어지는 듯 연결합니다.','정보 흐름과 방향성을 부여합니다.','모션그래픽 인포그래픽.','Horizontal slide transition with coordinated motion.'],
-['match','Graphic Match Cut','그래픽 매치 컷','형태, 구도, 색 등이 비슷한 두 숏을 연결합니다. 예제는 동일 장면의 프레이밍을 맞춘 개념입니다.','서로 다른 대상이 연결되는 인상을 줍니다.','웨이퍼 원형에서 지구 원형으로 연결.','Graphic match cut aligned by shape and screen position.'],
+['match','Graphic Match Cut','그래픽 매치 컷','형태, 구도, 색 등이 비슷한 두 숏을 연결합니다. 예제는 달과 렌즈의 원형을 같은 위치·크기로 맞췄습니다.','서로 다른 대상이 연결되는 인상을 줍니다.','웨이퍼 원형에서 지구 원형으로 연결.','Graphic match cut aligned by shape and screen position.'],
 ['speed','Speed Ramping','스피드 램핑','한 숏 안에서 재생 속도를 점진적으로 변화시킵니다.','강조와 속도감, 리듬 변화.','행사 스케치의 하이라이트.','Smooth speed ramp from slow motion into fast motion.']
 ]},
 {id:'motion',name:'Motion Lab',ko:'모션그래픽·애니메이션',icon:'◬',sub:'타이밍, 이징, 가속과 감속, 물리적인 움직임의 인상을 그래픽으로 실험하세요.',terms:[
@@ -91,7 +91,7 @@ const LABS=[
 ['scramble','Text Scramble','텍스트 스크램블','일시적으로 임의 문자가 나타나다가 목표 단어로 정착합니다.','디지털·기술적 느낌을 줍니다.','테크 뉴스 오프닝.','Text scramble resolving into a clean final title.'],
 ['lower','Lower Third','로어 서드','화면 하단 영역에 이름, 직책 등 정보를 배치하는 그래픽입니다.','인물 정보를 자연스럽게 전달합니다.','인터뷰 이름과 소속 자막.','Clean lower-third name title with subtle entrance animation.']
 ]},
-{id:'effects',name:'Effects Lab',ko:'시각효과·합성',icon:'✧',sub:'실사 이미지와 영상에 합성 및 후반 효과를 적용하고 강도를 조절하세요.',terms:[
+{id:'effects',name:'Effects Lab',ko:'시각효과·합성',icon:'✧',sub:'기본 장면이나 직접 연 영상에 합성과 후반 효과를 적용하고 강도를 조절하세요.',terms:[
 ['blur','Gaussian Blur','가우시안 블러','주변 픽셀을 가중 평균해 이미지를 부드럽게 흐리게 만듭니다.','부드러운 배경이나 빈 공간을 만듭니다.','자막 뒤 배경을 정돈합니다.','Subtle gaussian blur applied to background elements.'],
 ['bloom','Bloom','블룸','강한 밝기 주변에 퍼지는 빛을 재현하는 효과입니다.','몽환적인 빛과 부드러움을 줍니다.','브랜드 필름의 역광 및 하이라이트.','Restrained highlight bloom with soft glowing edges.'],
 ['vignette','Vignette','비네팅','화면 가장자리를 중심보다 어둡게 하거나 색을 바꾸는 효과입니다.','시선을 화면 중앙으로 유도합니다.','인물 인터뷰의 미묘한 집중.','Subtle vignette focusing attention toward the subject.'],
@@ -132,37 +132,55 @@ const GUIDE=[
  const lab=id=>LABS.find(l=>l.id===id);
  const add=(id,rows)=>lab(id).terms.push(...rows);
  add('camera',[
- ['static','Static Shot','고정 숏','프레임과 카메라 위치를 유지하는 기본 숏.','인물의 몸짓이나 화면 내부 변화에 집중한다.','인터뷰, 관찰 장면, 풍경.','Locked-off camera, stationary composition.'],
- ['dollyout','Dolly Out','돌리 아웃','카메라가 실제 공간에서 피사체를 두고 뒤로 이동한다.','주변 환경과 관계를 드러낸다.','인물에서 행사장 전경으로.','Physical dolly backward with widening composition.'],
- ['zoomout','Zoom Out','줌 아웃','이동 없이 렌즈의 초점거리를 줄인다.','관찰 위치를 유지하면서 넓은 상황을 드러낸다.','디테일에서 전체로.','Optical zoom out from a fixed camera.'],
- ['pushin','Push In','푸시 인','피사체를 향해 짧고 완만하게 전진한다.','감정 또는 정보의 중요도를 강조한다.','결심하는 표정, 제품 강조.','Slow subtle push in with gradual acceleration.'],
- ['pullout','Pull Out','풀 아웃','피사체를 두고 부드럽게 뒤로 멀어진다.','여운과 공간의 맥락을 전달한다.','엔딩, 인물의 고립.','Gentle pull back, final wide framing.']
+ ['static','Static Shot','고정 숏','프레임과 카메라 위치를 유지하는 기본 숏.','인물의 몸짓이나 화면 내부 변화에 집중합니다.','인터뷰, 관찰 장면, 풍경.','Locked-off camera, stationary composition.'],
+ ['dollyout','Dolly Out','달리 아웃','카메라가 실제 공간에서 피사체로부터 뒤로 이동합니다.','주변 환경과 관계를 드러냅니다.','인물에서 행사장 전경으로.','Physical dolly backward with widening composition.'],
+ ['zoomout','Zoom Out','줌 아웃','이동 없이 렌즈의 초점거리를 줄입니다.','관찰 위치를 유지하면서 넓은 상황을 드러냅니다.','디테일에서 전체로.','Optical zoom out from a fixed camera.'],
+ ['pushin','Push In','푸시 인','피사체를 향해 짧고 완만하게 전진합니다.','감정 또는 정보의 중요도를 강조합니다.','결심하는 표정, 제품 강조.','Slow subtle push in with gradual acceleration.'],
+ ['pullout','Pull Out','풀 아웃','피사체를 두고 부드럽게 뒤로 멀어집니다.','여운과 공간의 맥락을 전달합니다.','엔딩, 인물의 고립.','Gentle pull back, final wide framing.']
  ]);
  add('framing',[
- ['dutch','Dutch Angle','더치 앵글','카메라의 광축을 중심으로 수평선을 기울인 상태로 촬영한다.','불균형과 긴장감을 만든다.','불안하거나 역동적인 장면.','A deliberately tilted horizon.'],
- ['worm','Worm’s-eye View','웜즈 아이 뷰','지면에서 위를 향해 과감하게 올려다본다.','높이와 원근의 과장을 느끼게 한다.','대형 건물과 인물의 위엄.','Extreme upward view from near ground level.'],
- ['ots','Over the Shoulder','오버 더 숄더','앞 인물의 어깨를 프레임 일부에 둔 채 상대방을 담는다.','대화 상대의 관계와 공간을 유지한다.','대화 장면 전환.','Frame the nearer shoulder in the foreground and the other speaker in focus.'],
- ['pov','Point of View','시점 숏 (POV)','인물의 눈높이와 시선 위치에서 장면을 보여준다.','관객이 인물의 관찰 경험을 공유한다.','발견과 반응 장면.','First-person viewpoint facing the other subject.'],
- ['topdown','Top Down','톱 다운','카메라를 피사체 위에 수직으로 두고 아래를 본다.','동선과 배치를 평면적 패턴으로 읽는다.','제품 정물, 회의장 배치.','Straight-down overhead framing.'],
- ['ground','Ground Level','그라운드 레벨','바닥 높이에서 수평에 가깝게 바라본다.','발걸음과 바닥 질감이 커진다.','이동 동작, 현장 스케치.','Lens at floor height, looking horizontally.'],
- ['cowboy','Cowboy Shot','카우보이 숏','허벅지 중간부터 머리까지 담는다.','자세와 손의 행동을 함께 보여준다.','진행자, 인물 소개.','Frame from mid-thigh to above the head.'],
- ['full','Full Shot','풀 숏','머리부터 발끝까지 인물 전체를 담는다.','움직임과 자세를 분명히 전달한다.','워크스루, 동작 설명.','Frame the subject head-to-toe.'],
- ['establish','Establishing Shot','설정 숏','행동 전 장소를 먼저 보여주는 넓은 화면.','장면의 위치와 규모를 알려준다.','사업장이나 행사장 소개.','Wide establishing frame with the surroundings clearly visible.'],
- ['two','Two Shot','투 숏','두 사람을 하나의 프레임 안에 담는다.','인물 사이 거리와 관계가 읽힌다.','대화, 공동 작업.','Frame two subjects together in a balanced composition.']
+ ['dutch','Dutch Angle','더치 앵글','카메라의 광축을 중심으로 수평선을 기울인 상태로 촬영합니다.','불균형과 긴장감을 만듭니다.','불안하거나 역동적인 장면.','A deliberately tilted horizon.'],
+ ['worm','Worm’s-eye View','웜즈 아이 뷰','지면에서 위를 향해 과감하게 올려다봅니다.','높이와 원근의 과장을 느끼게 합니다.','대형 건물과 인물의 위엄.','Extreme upward view from near ground level.'],
+ ['ots','Over the Shoulder','오버 더 숄더','앞 인물의 어깨를 프레임 일부에 둔 채 상대방을 담습니다.','대화 상대의 관계와 공간을 유지합니다.','대화 장면 전환.','Frame the nearer shoulder in the foreground and the other speaker in focus.'],
+ ['pov','Point of View','시점 숏 (POV)','인물의 눈높이와 시선 위치에서 장면을 보여줍니다.','관객이 인물의 관찰 경험을 공유합니다.','발견과 반응 장면.','First-person viewpoint facing the other subject.'],
+ ['topdown','Top Down','톱 다운','카메라를 피사체 위에 수직으로 두고 아래를 봅니다.','동선과 배치를 평면적 패턴으로 읽습니다.','제품 정물, 회의장 배치.','Straight-down overhead framing.'],
+ ['ground','Ground Level','그라운드 레벨','바닥 높이에서 수평에 가깝게 바라봅니다.','발걸음과 바닥 질감이 커집니다.','이동 동작, 현장 스케치.','Lens at floor height, looking horizontally.'],
+ ['cowboy','Cowboy Shot','카우보이 숏','허벅지 중간부터 머리까지 담습니다.','자세와 손의 행동을 함께 보여줍니다.','진행자, 인물 소개.','Frame from mid-thigh to above the head.'],
+ ['full','Full Shot','풀 숏','머리부터 발끝까지 인물 전체를 담습니다.','움직임과 자세를 분명히 전달합니다.','워크스루, 동작 설명.','Frame the subject head-to-toe.'],
+ ['establish','Establishing Shot','설정 숏','행동 전 장소를 먼저 보여주는 넓은 화면.','장면의 위치와 규모를 알려줍니다.','사업장이나 행사장 소개.','Wide establishing frame with the surroundings clearly visible.'],
+ ['two','Two Shot','투 숏','두 사람을 하나의 프레임 안에 담습니다.','인물 사이 거리와 관계가 읽힙니다.','대화, 공동 작업.','Frame two subjects together in a balanced composition.']
  ]);
  const lenses=[[14,'초광각','극적인 원근과 넓은 공간'],[24,'광각','환경과 인물의 관계'],[35,'준광각','공간감을 살린 일상적 화면'],[50,'표준','과장되지 않은 관찰'],[85,'인물용 망원','가까운 표정과 배경 분리'],[135,'망원','멀리 떨어진 피사체와 배경 관계'],[200,'장망원','좁은 시야와 먼 대상 집중']];
- add('lens',lenses.map(([mm,k,e])=>['lens'+mm,mm+'mm',mm+'mm · '+k,'초점거리 '+mm+'mm 렌즈를 동일 센서·거리 기준으로 비교한다.',e+'를 느낄 수 있다.','렌즈의 화각이 장면에 주는 영향을 비교할 때.',mm+'mm focal length; use the selected sensor and camera distance.']));
+ add('lens',lenses.map(([mm,k,e])=>['lens'+mm,mm+'mm',mm+'mm · '+k,'초점거리 '+mm+'mm 렌즈를 동일 센서·거리 기준으로 비교합니다.',e+'를 느낄 수 있습니다.','렌즈의 화각이 장면에 주는 영향을 비교할 때.',mm+'mm focal length; use the selected sensor and camera distance.']));
  add('light',[
- ['butterfly','Butterfly Lighting','버터플라이 조명','정면 위에서 비추어 코 아래 작은 삼각형 그림자를 만든다.','정돈된 대칭과 또렷한 얼굴.','인물 소개, 패션 영상.','Elevated frontal key light with a balanced symmetrical shadow.'],
- ['looplight','Loop Lighting','루프 조명','정면에서 약간 옆으로 광원을 옮겨 코 옆에 짧은 그림자를 만든다.','입체적이면서 자연스러운 밝기.','인터뷰와 일반 인물 촬영.','Slightly elevated off-axis key light, soft loop-shaped nose shadow.'],
- ['softlight','Soft Lighting','소프트 조명','피사체에서 본 광원의 면적을 크게 한다.','그림자 가장자리가 부드럽다.','인물 인터뷰, 제품 소개.','Large diffuse soft source, gentle shadow transitions.'],
- ['hardlight','Hard Lighting','하드 조명','작은 광원을 사용해 선명한 그림자를 만든다.','질감과 긴장감을 강조한다.','산업 장면, 극적 연출.','A compact hard light source with crisp contrast.'],
- ['backlight','Backlighting','역광','주광원을 인물 뒤쪽에 두고 촬영한다.','윤곽과 배경이 분리되거나 후광이 생긴다.','도입부 인물 등장.','Strong backlight from behind the subject.'],
- ['silhouette','Silhouette','실루엣','배경을 밝히고 피사체 전면에 빛을 거의 주지 않는다.','인물의 윤곽과 움직임에 집중한다.','정체를 늦게 공개하는 장면.','Dark subject silhouette against a luminous background.'],
- ['chiaroscuro','Chiaroscuro','키아로스쿠로','밝은 영역과 깊은 어둠을 극적으로 대비한다.','회화적인 명암과 서사적 긴장.','극적인 인물과 오브제.','Strong directional key with deep controlled shadows.'],
- ['goldenhour','Golden Hour','골든 아워','낮은 각도의 따뜻한 햇빛을 재현한다.','온기와 긴 그림자로 여유를 전달한다.','감성적인 엔딩, 자연 장면.','Low warm-angle sunlight with amber highlights.'],
- ['moonlight','Moonlight','달빛','차가운 약한 빛으로 야간의 분위기를 재현한다.','고요하고 서늘한 느낌.','밤의 공간, 정적 장면.','Cool low-intensity moonlit ambience.'],
- ['neon','Neon Lighting','네온 조명','색을 가진 주광과 보조광을 조합한다.','서로 다른 색이 인물과 공간을 나눈다.','도시 야경, 뮤직비디오.','Contrasting magenta and cyan light sources.'],
- ['practical','Practical Lighting','프랙티컬 조명','프레임 안에 보이는 전등 따위가 빛의 이유가 된다.','자연스러운 공간 분위기.','실내 다큐멘터리, 일상 장면.','Warm motivated lighting from a visible practical lamp.']
+ ['butterfly','Butterfly Lighting','버터플라이 조명','정면 위에서 비추어 코 아래 작은 삼각형 그림자를 만듭니다.','정돈된 대칭과 또렷한 얼굴.','인물 소개, 패션 영상.','Elevated frontal key light with a balanced symmetrical shadow.'],
+ ['looplight','Loop Lighting','루프 조명','정면에서 약간 옆으로 광원을 옮겨 코 옆에 짧은 그림자를 만듭니다.','입체적이면서 자연스러운 밝기.','인터뷰와 일반 인물 촬영.','Slightly elevated off-axis key light, soft loop-shaped nose shadow.'],
+ ['softlight','Soft Lighting','소프트 조명','피사체에서 본 광원의 면적을 크게 합니다.','그림자 가장자리가 부드럽습니다.','인물 인터뷰, 제품 소개.','Large diffuse soft source, gentle shadow transitions.'],
+ ['hardlight','Hard Lighting','하드 조명','작은 광원을 사용해 선명한 그림자를 만듭니다.','질감과 긴장감을 강조합니다.','산업 장면, 극적 연출.','A compact hard light source with crisp contrast.'],
+ ['backlight','Backlighting','역광','주광원을 인물 뒤쪽에 두고 촬영합니다.','윤곽과 배경이 분리되거나 후광이 생깁니다.','도입부 인물 등장.','Strong backlight from behind the subject.'],
+ ['silhouette','Silhouette','실루엣','배경을 밝히고 피사체 전면에 빛을 거의 주지 않습니다.','인물의 윤곽과 움직임에 집중합니다.','정체를 늦게 공개하는 장면.','Dark subject silhouette against a luminous background.'],
+ ['chiaroscuro','Chiaroscuro','키아로스쿠로','밝은 영역과 깊은 어둠을 극적으로 대비합니다.','회화적인 명암과 서사적 긴장.','극적인 인물과 오브제.','Strong directional key with deep controlled shadows.'],
+ ['goldenhour','Golden Hour','골든 아워','낮은 각도의 따뜻한 햇빛을 재현합니다.','온기와 긴 그림자로 여유를 전달합니다.','감성적인 엔딩, 자연 장면.','Low warm-angle sunlight with amber highlights.'],
+ ['moonlight','Moonlight','달빛','차가운 약한 빛으로 야간의 분위기를 재현합니다.','고요하고 서늘한 느낌.','밤의 공간, 정적 장면.','Cool low-intensity moonlit ambience.'],
+ ['neon','Neon Lighting','네온 조명','색을 가진 주광과 보조광을 조합합니다.','서로 다른 색이 인물과 공간을 나눕니다.','도시 야경, 뮤직비디오.','Contrasting magenta and cyan light sources.'],
+ ['practical','Practical Lighting','프랙티컬 조명','프레임 안에 보이는 전등 따위가 빛의 이유가 됩니다.','자연스러운 공간 분위기.','실내 다큐멘터리, 일상 장면.','Warm motivated lighting from a visible practical lamp.']
+ ]);
+ add('camera',[
+ ['crashzoom','Crash Zoom','크래시 줌','카메라는 그대로 두고 초점거리를 순식간에 바꿉니다. 스냅 줌이라고도 합니다.','놀람, 유머, 강한 강조를 만듭니다.','예능형 리액션, 제품 특징을 짧게 강조할 때.','Sudden crash zoom into the subject from a locked camera position, then hold.'],
+ ['leading','Leading Shot','리딩 숏','앞으로 걸어오는 인물 앞에서 카메라가 같은 속도로 물러납니다.','표정과 이동을 함께 보여줘 인물에 동행하는 느낌을 줍니다.','진행자가 걸으며 말하는 장면, 현장 투어.','The camera moves backward in front of the subject as they walk forward, keeping a constant distance.'],
+ ['spiral','Spiral / Helix','스파이럴','피사체 주위를 돌면서 동시에 높이를 올립니다.','한 대상에서 공간 전체로 시야를 확장합니다.','드론으로 찍는 건물·행사장 엔딩.','Rising spiral around the subject, keeping it centered as the surroundings are revealed.']
+ ]);
+ add('edit',[
+ ['jumpcut','Jump Cut','점프 컷','비슷한 구도의 한 숏에서 중간 시간을 잘라 내 툭툭 끊기듯 연결합니다.','속도감을 높이고 시간의 압축을 드러냅니다.','인터뷰의 군더더기를 줄이거나 준비 과정을 빠르게 보여줄 때.','Jump cuts within the same framing, skipping forward in time.'],
+ ['jcut','J-cut','J컷','다음 장면의 소리가 먼저 들리고 화면이 뒤따라 바뀝니다.','다음 장면을 궁금하게 하고 연결을 부드럽게 만듭니다.','다음 인터뷰이의 목소리를 먼저 들려줄 때.','J-cut: the next scene\'s audio begins before its picture appears.'],
+ ['lcut','L-cut','L컷','화면은 다음 장면으로 바뀌었지만 이전 장면의 소리가 이어집니다.','말의 여운을 남기고 내용을 다른 화면으로 보충합니다.','인터뷰 음성 위에 현장 B-roll을 얹을 때.','L-cut: the previous scene\'s audio continues over the next picture.']
+ ]);
+ add('motion',[
+ ['stagger','Stagger / Offset','스태거 / 시차 등장','여러 요소가 조금씩 시간 차를 두고 같은 움직임을 합니다.','순서와 리듬을 만들고 시선을 차례로 이끕니다.','목록, 아이콘, 조직도의 순차 등장.','Staggered entrance of multiple elements with a short offset between each.'],
+ ['morph','Shape Morph','모핑','하나의 도형이 끊기지 않고 다른 도형으로 변합니다.','두 개념이 이어져 있다는 인상을 줍니다.','아이콘 전환, 로고 애니메이션.','Seamless shape morph from a square into a circle.'],
+ ['trimpath','Trim Path / Line Draw','트림 패스 / 선 그리기','선의 보이는 구간을 조절해 선이 그려지는 듯 표현합니다.','과정과 연결, 흐름을 보여줍니다.','로고 드로잉, 경로와 그래프 표현.','Line-draw animation revealing the stroke progressively along its path.']
+ ]);
+ add('type',[
+ ['typewriter','Typewriter','타자기 효과','글자가 한 자씩 입력되듯 나타납니다.','읽는 속도를 통제하고 다음 글자를 기다리게 합니다.','검색창 연출, 날짜와 장소 자막.','Typewriter text appearing one character at a time with a blinking cursor.']
  ]);
 })();
