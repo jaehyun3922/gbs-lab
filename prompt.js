@@ -24,9 +24,12 @@ const FramePrompt = (() => {
  prompt.push('Aspect ratio: '+ratio+'.');
  if(subject)prompt.push('Subject: '+subject+'.');
  if(action)prompt.push('Action: '+action+'.');
- if(location)prompt.push('Setting: '+location+'.');
+ const place={'스튜디오':'a clean photo studio with a seamless grey backdrop','실내':'a warm wood-panelled cafe interior with pendant lights and depth behind the subject','야외 낮':'a paved city street lined with trees in daylight','야외 밤':'a city street at night with warm string lights in the background'}[v.env]||'';
+ const blocking={'나란히':'Two characters stand side by side facing the camera.','마주보기':'Two characters stand facing each other in profile.','앞뒤로':'One character stands in the foreground and a second stands several steps behind.','어깨 너머':'Two characters face each other; the nearer one is seen from behind at the edge of frame.'}[v.cast]||'';
+ if(location||(!i2v&&place))prompt.push('Setting: '+(location||place)+'.');
+ if(!i2v&&blocking)prompt.push(blocking);
  if(i2v&&!action)prompt.push('Use restrained, plausible subject motion.');
- if(!i2v&&!subject&&!action&&!location)prompt.push(form.cast==='제품'?'Show a single product in a refined studio environment.':'Show a subject in a coherent environment.');
+ if(!i2v&&!subject&&!action&&!location&&!blocking)prompt.push(form.cast==='제품'?'Show a single product in a refined studio environment.':place?'Show a single subject.':'Show a subject in a coherent environment.');
  if(['camera','lens','framing'].includes(id)&&start&&end){
  const s=start,e=end;
  const f=change(s.f,e.f,' mm'), distance=range(Math.hypot(s.e[0]-s.ax,s.e[2]-s.az),Math.hypot(e.e[0]-e.ax,e.e[2]-e.az));
